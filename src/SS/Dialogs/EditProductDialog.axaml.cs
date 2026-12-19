@@ -15,7 +15,9 @@ public partial class EditProductDialog : Window
     private readonly Product _product;
     private readonly ProductRepository _productRepo;
     private readonly CategoryRepository _categoryRepo;
+    private readonly SupplierRepository _supplierRepo;
     private List<Category> _categories = new();
+    private List<Supplier> _suppliers = new();
 
     public bool WasUpdated { get; private set; }
 
@@ -25,40 +27,47 @@ public partial class EditProductDialog : Window
         _product = product;
         _productRepo = new ProductRepository(connectionString);
         _categoryRepo = new CategoryRepository(connectionString);
+        _supplierRepo = new SupplierRepository(connectionString);
 
         BarcodeBox.Text = product.Barcode;
         NameBox.Text = product.Name;
+        DescriptionBox.Text = product.Description;
         PriceBox.Text = product.Price.ToString("0.##", CultureInfo.InvariantCulture);
+        CostBox.Text = product.Cost.ToString("0.##", CultureInfo.InvariantCulture);
         StockBox.Text = product.Stock.ToString(CultureInfo.InvariantCulture);
         MinStockBox.Text = product.MinStock.ToString(CultureInfo.InvariantCulture);
 
         BarcodeBox.TextChanged += (_, _) => HideError("Barcode");
         NameBox.TextChanged += (_, _) => HideError("Name");
         PriceBox.TextChanged += (_, _) => HideError("Price");
+        CostBox.TextChanged += (_, _) => HideError("Cost");
         StockBox.TextChanged += (_, _) => HideError("Stock");
         MinStockBox.TextChanged += (_, _) => HideError("MinStock");
 
         SaveButton.Click += OnSave;
         CancelButton.Click += OnCancel;
 
-        LoadCategories();
+        LoadReferenceData();
     }
 
-    private void LoadCategories()
+    private void LoadReferenceData()
     {
         _categories = _categoryRepo.GetAll().ToList();
         CategoryCombo.ItemsSource = _categories;
 
         var matchedCategory = _categories.FirstOrDefault(c => c.Id == _product.CategoryId);
         if (matchedCategory != null)
-        {
             CategoryCombo.SelectedItem = matchedCategory;
-        }
+
+        _suppliers = _supplierRepo.GetAll().ToList();
+        SupplierCombo.ItemsSource = _suppliers;
+        if (_product.SupplierId.HasValue)
+            SupplierCombo.SelectedItem = _suppliers.FirstOrDefault(s => s.Id == _product.SupplierId.Value);
     }
 
     private void OnSave(object? sender, RoutedEventArgs e)
     {
-        var (isValid, errorMsg, field) = ValidateInputs(out var price, out var stock, out var minStock);
+        var (isValid, errorMsg, field) = ValidateInputs(out var price, out var cost, out var stock, out var minStock);
         if (!isValid)
         {
             ShowFieldError(field, errorMsg);
@@ -67,10 +76,13 @@ public partial class EditProductDialog : Window
 
         _product.Barcode = BarcodeBox.Text!.Trim();
         _product.Name = NameBox.Text!.Trim();
+        _product.Description = DescriptionBox.Text?.Trim() ?? "";
         _product.Price = price;
+        _product.Cost = cost;
         _product.Stock = stock;
         _product.MinStock = minStock;
         _product.CategoryId = (CategoryCombo.SelectedItem as Category)?.Id ?? 0;
+        _product.SupplierId = (SupplierCombo.SelectedItem as Supplier)?.Id;
 
         try
         {
@@ -80,7 +92,7 @@ public partial class EditProductDialog : Window
         }
         catch (Exception ex) when (DbErrors.IsDuplicateKey(ex))
         {
-            ShowGlobalError($"Ya existe otro producto con el c\u00f3digo {_product.Barcode}");
+            ShowGlobalError($"Ya existe otro producto con el código {_product.Barcode}");
         }
         catch (Exception)
         {
@@ -89,9 +101,10 @@ public partial class EditProductDialog : Window
     }
 
     private (bool isValid, string errorMsg, string field) ValidateInputs(
-        out decimal price, out int stock, out int minStock)
+        out decimal price, out decimal cost, out int stock, out int minStock)
     {
         price = 0m;
+        cost = 0m;
         stock = 0;
         minStock = 0;
 
@@ -99,16 +112,20 @@ public partial class EditProductDialog : Window
         var name = NameBox.Text?.Trim() ?? "";
 
         if (string.IsNullOrEmpty(barcode))
-            return (false, "El c\u00f3digo de barras es obligatorio", "Barcode");
+            return (false, "El código de barras es obligatorio", "Barcode");
 
         if (string.IsNullOrEmpty(name))
             return (false, "El nombre del producto es obligatorio", "Name");
 
         if (name.Length < 3)
-            return (false, "El nombre debe tener m\u00ednimo 3 caracteres", "Name");
+            return (false, "El nombre debe tener mínimo 3 caracteres", "Name");
 
         if (!InputValidator.TryParsePrice(PriceBox.Text, out price, out var priceError))
             return (false, priceError, "Price");
+
+        var costText = (CostBox.Text ?? "").Trim();
+        if (costText.Length > 0 && !InputValidator.TryParseMoney(costText, out cost, out var costError))
+            return (false, costError, "Cost");
 
         if (!InputValidator.TryParseStock(StockBox.Text, out stock, out var stockError))
             return (false, stockError, "Stock");
@@ -127,27 +144,26 @@ public partial class EditProductDialog : Window
             case "Barcode":
                 BarcodeError.Text = message;
                 BarcodeError.IsVisible = true;
-                BarcodeBox.Classes.Add("error");
                 break;
             case "Name":
                 NameError.Text = message;
                 NameError.IsVisible = true;
-                NameBox.Classes.Add("error");
                 break;
             case "Price":
                 PriceError.Text = message;
                 PriceError.IsVisible = true;
-                PriceBox.Classes.Add("error");
+                break;
+            case "Cost":
+                CostError.Text = message;
+                CostError.IsVisible = true;
                 break;
             case "Stock":
                 StockError.Text = message;
                 StockError.IsVisible = true;
-                StockBox.Classes.Add("error");
                 break;
             case "MinStock":
                 MinStockError.Text = message;
                 MinStockError.IsVisible = true;
-                MinStockBox.Classes.Add("error");
                 break;
         }
     }
@@ -164,23 +180,21 @@ public partial class EditProductDialog : Window
         {
             case "Barcode":
                 BarcodeError.IsVisible = false;
-                BarcodeBox.Classes.Remove("error");
                 break;
             case "Name":
                 NameError.IsVisible = false;
-                NameBox.Classes.Remove("error");
                 break;
             case "Price":
                 PriceError.IsVisible = false;
-                PriceBox.Classes.Remove("error");
+                break;
+            case "Cost":
+                CostError.IsVisible = false;
                 break;
             case "Stock":
                 StockError.IsVisible = false;
-                StockBox.Classes.Remove("error");
                 break;
             case "MinStock":
                 MinStockError.IsVisible = false;
-                MinStockBox.Classes.Remove("error");
                 break;
         }
         ErrorBorder.IsVisible = false;
@@ -191,14 +205,10 @@ public partial class EditProductDialog : Window
         BarcodeError.IsVisible = false;
         NameError.IsVisible = false;
         PriceError.IsVisible = false;
+        CostError.IsVisible = false;
         StockError.IsVisible = false;
         MinStockError.IsVisible = false;
         ErrorBorder.IsVisible = false;
-        BarcodeBox.Classes.Remove("error");
-        NameBox.Classes.Remove("error");
-        PriceBox.Classes.Remove("error");
-        StockBox.Classes.Remove("error");
-        MinStockBox.Classes.Remove("error");
     }
 
     private void OnCancel(object? sender, RoutedEventArgs e)

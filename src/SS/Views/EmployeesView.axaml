@@ -1,0 +1,279 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SS.ViewModels"
+             xmlns:md="using:SS.Models"
+             x:Class="SS.Views.EmployeesView"
+             x:DataType="vm:EmployeesViewModel">
+
+    <TabControl>
+        <TabItem Header="Empleados">
+            <Grid ColumnDefinitions="340,*" ColumnSpacing="14" Margin="0,10,0,0">
+                <Border Grid.Column="0" Classes="card">
+                    <ScrollViewer>
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="EMPLEADOS" Classes="page-title"/>
+                            <TextBlock Text="{Binding FormTitle}" Classes="section-title"/>
+
+                            <TextBlock Text="Nombre" Classes="field-label"/>
+                            <TextBox Text="{Binding NameInput, Mode=TwoWay}" PlaceholderText="Nombre completo"/>
+                            <TextBlock Text="Puesto" Classes="field-label"/>
+                            <TextBox Text="{Binding PositionInput, Mode=TwoWay}" PlaceholderText="Cajera, Bodega, Limpieza..."/>
+                            <TextBlock Text="Salario mensual" Classes="field-label"/>
+                            <TextBox Text="{Binding SalaryInput, Mode=TwoWay}" PlaceholderText="0.00"/>
+                            <TextBlock Text="Comisión (%)" Classes="field-label"/>
+                            <TextBox Text="{Binding CommissionPctInput, Mode=TwoWay}" PlaceholderText="0"/>
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Fecha de ingreso" Classes="field-label"/>
+                                <DatePicker SelectedDate="{Binding HireDateInput, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Usuario vinculado (opcional)" Classes="field-label"/>
+                                <ComboBox ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
+                                          PlaceholderText="Sin usuario vinculado" HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="md:User">
+                                            <TextBlock Text="{Binding Username}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <CheckBox Content="Empleado activo" IsChecked="{Binding Active, Mode=TwoWay}"/>
+
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                <Button Content="Guardar" Classes="primary" Command="{Binding SaveEmployeeCommand}"/>
+                                <Button Content="Nuevo" Classes="secondary" Command="{Binding NewEmployeeCommand}"/>
+                                <Button Content="Eliminar" Classes="danger" Command="{Binding DeleteEmployeeCommand}"
+                                        IsEnabled="{Binding IsEditing}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="12">
+                    <Border Grid.Row="0" Classes="success-box"
+                            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusColor}"
+                                   FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    </Border>
+                    <Border Grid.Row="1" Classes="card" Padding="12">
+                        <ListBox ItemsSource="{Binding Employees}" SelectedItem="{Binding SelectedEmployee, Mode=TwoWay}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="md:Employee">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="{Binding Position}" Classes="caption"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Salario" Classes="kpi-label" HorizontalAlignment="Right"/>
+                                            <TextBlock Text="{Binding SalaryLabel}" FontSize="12" HorizontalAlignment="Right"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <TextBlock Text="Estado" Classes="kpi-label" HorizontalAlignment="Right"/>
+                                            <TextBlock Text="{Binding ActiveLabel}" FontSize="11.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource PrimaryMediumBrush}" HorizontalAlignment="Right"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </Grid>
+            </Grid>
+        </TabItem>
+
+        <TabItem Header="Nómina">
+            <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="0,10,0,0">
+                <Border Grid.Row="0" Classes="card">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Mes de planilla" Classes="field-label"/>
+                                <DatePicker SelectedDate="{Binding PayrollMonth, Mode=TwoWay}" Width="150"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+                                <StackPanel>
+                                    <TextBlock Text="BRUTO" Classes="kpi-label"/>
+                                    <TextBlock Text="{Binding PayrollGrossLabel}" FontSize="15" FontWeight="Bold"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="INSS" Classes="kpi-label"/>
+                                    <TextBlock Text="{Binding PayrollInssLabel}" FontSize="15" FontWeight="Bold"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="IR" Classes="kpi-label"/>
+                                    <TextBlock Text="{Binding PayrollIrLabel}" FontSize="15" FontWeight="Bold"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="NETO" Classes="kpi-label"/>
+                                    <TextBlock Text="{Binding PayrollNetLabel}" FontSize="15" FontWeight="Bold"
+                                               Foreground="{DynamicResource SuccessBrush}"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="COSTO EMPRESA" Classes="kpi-label"/>
+                                    <TextBlock Text="{Binding PayrollEmployerCostLabel}" FontSize="15" FontWeight="Bold"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Classes="card" Padding="10">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="2*,70,70,70,80,70,60,80,90,140" Margin="8,0,8,8">
+                            <TextBlock Text="EMPLEADO" Classes="kpi-label"/>
+                            <TextBlock Grid.Column="1" Text="SALARIO" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="2" Text="BONOS" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="3" Text="COMIS." Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="4" Text="BRUTO" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="5" Text="INSS" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="6" Text="IR" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="7" Text="NETO" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="8" Text="EMPRESA" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="9" Text="VACACIONES" Classes="kpi-label" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <ListBox Grid.Row="1" ItemsSource="{Binding PayrollRows}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PayrollRow">
+                                    <Grid ColumnDefinitions="2*,70,70,70,80,70,60,80,90,140">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding EmployeeName}" FontSize="12" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Position}" Classes="caption"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding SalaryLabel}" FontSize="11.5" HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding BonusesLabel}" FontSize="11.5" HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding CommissionLabel}" FontSize="11.5" HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding GrossLabel}" FontSize="11.5" HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="5" Text="{Binding InssLabel}" FontSize="11.5" HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="6" Text="{Binding IrLabel}" FontSize="11.5" HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="7" Text="{Binding NetLabel}" FontSize="11.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="8" Text="{Binding EmployerCostLabel}" FontSize="11.5" HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="9" Text="{Binding VacationLabel}" FontSize="11.5" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+            </Grid>
+        </TabItem>
+
+        <TabItem Header="Bonos y vacaciones">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14" Margin="0,10,0,0">
+                <Border Grid.Column="0" Classes="card">
+                    <ScrollViewer>
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="BONOS" Classes="page-title"/>
+                            <TextBlock Text="Seleccione un empleado en la pestaña Empleados para agregar bonos."
+                                       Classes="caption" TextWrapping="Wrap"/>
+                            <TextBlock Text="Concepto" Classes="field-label"/>
+                            <TextBox Text="{Binding BonusConceptInput, Mode=TwoWay}" PlaceholderText="Bono de productividad"/>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Monto" Classes="field-label"/>
+                                    <TextBox Text="{Binding BonusAmountInput, Mode=TwoWay}" PlaceholderText="0.00"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Text="Fecha" Classes="field-label"/>
+                                    <DatePicker SelectedDate="{Binding BonusDateInput, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="Bono recurrente (se repite cada mes desde la fecha)" IsChecked="{Binding BonusRecurring, Mode=TwoWay}"/>
+                            <Button Content="Agregar bono" Classes="primary" Command="{Binding AddBonusCommand}"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+
+                            <Border Classes="separator"/>
+                            <ItemsControl ItemsSource="{Binding Bonuses}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="md:Bonus">
+                                        <Border Classes="card-flat" Padding="10,8" Margin="0,3">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                <StackPanel Spacing="1">
+                                                    <TextBlock Text="{Binding Concept}" FontSize="12" FontWeight="SemiBold"/>
+                                                    <TextBlock FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}">
+                                                        <Run Text="{Binding DateLabel}"/>
+                                                        <Run Text=" · "/>
+                                                        <Run Text="{Binding RecurringLabel}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding AmountLabel}" FontSize="12"
+                                                           FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <Button Grid.Column="2" Content="X" Classes="icon"
+                                                        Command="{Binding $parent[UserControl].((vm:EmployeesViewModel)DataContext).DeleteBonusCommand}"
+                                                        CommandParameter="{Binding}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <Border Grid.Column="1" Classes="card">
+                    <ScrollViewer>
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="VACACIONES" Classes="page-title"/>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="SALDO DISPONIBLE" Classes="kpi-label"/>
+                                    <TextBlock Text="{Binding BalanceLabel}" FontSize="18" FontWeight="Bold"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="VALOR ESTIMADO" Classes="kpi-label"/>
+                                    <TextBlock Text="{Binding VacationValueLabel}" FontSize="18" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="15 días por semestre (2.5 días por mes, tope 30 al año)."
+                                       Classes="caption" TextWrapping="Wrap"/>
+
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Días tomados" Classes="field-label"/>
+                                    <TextBox Text="{Binding VacationDaysInput, Mode=TwoWay}" PlaceholderText="1"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Text="Fecha" Classes="field-label"/>
+                                    <DatePicker SelectedDate="{Binding VacationDateInput, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="4">
+                                    <TextBlock Text="Nota" Classes="field-label"/>
+                                    <TextBox Text="{Binding VacationNoteInput, Mode=TwoWay}" PlaceholderText="Detalle"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button Content="Registrar vacaciones" Classes="primary" Command="{Binding AddVacationCommand}"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+
+                            <Border Classes="separator"/>
+                            <ItemsControl ItemsSource="{Binding Vacations}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="md:Vacation">
+                                        <Border Classes="card-flat" Padding="10,8" Margin="0,3">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                <StackPanel Spacing="1">
+                                                    <TextBlock Text="{Binding DaysLabel}" FontSize="12" FontWeight="SemiBold"/>
+                                                    <TextBlock FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}">
+                                                        <Run Text="{Binding DateLabel}"/>
+                                                        <Run Text=" · "/>
+                                                        <Run Text="{Binding Note}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding DateLabel}" Classes="caption"
+                                                           VerticalAlignment="Center"/>
+                                                <Button Grid.Column="2" Content="X" Classes="icon"
+                                                        Command="{Binding $parent[UserControl].((vm:EmployeesViewModel)DataContext).DeleteVacationCommand}"
+                                                        CommandParameter="{Binding}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</UserControl>

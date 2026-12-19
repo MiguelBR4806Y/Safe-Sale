@@ -48,11 +48,34 @@ public static class AppPaths
     public static string LockFile => Path.Combine(MySqlDirectory, "instance.lock");
     public static string MysqlLogFile => Path.Combine(LogDirectory, "mysql.log");
     public static string StartupLogFile => Path.Combine(LogDirectory, "startup.log");
+    public static string InvoicesDirectory => Path.Combine(AppDataDirectory, "facturas");
+    public static string LabelsDirectory => Path.Combine(AppDataDirectory, "etiquetas");
+    public static string ExportsDirectory => Path.Combine(AppDataDirectory, "exportaciones");
+    public static string ThemeFile => Path.Combine(AppDataDirectory, "theme.txt");
 
     public static void EnsureCreated()
     {
         Directory.CreateDirectory(AppDataDirectory);
         Directory.CreateDirectory(MySqlDirectory);
         Directory.CreateDirectory(LogDirectory);
+        Directory.CreateDirectory(InvoicesDirectory);
+        Directory.CreateDirectory(LabelsDirectory);
+        Directory.CreateDirectory(ExportsDirectory);
+    }
+
+    public static void OpenInShell(string path)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = path,
+                UseShellExecute = true
+            });
+        }
+        catch
+        {
+            // El usuario aún puede abrir el archivo manualmente desde la ruta mostrada.
+        }
     }
 }

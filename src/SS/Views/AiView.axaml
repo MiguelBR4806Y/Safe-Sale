@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SS.ViewModels"
+             x:Class="SS.Views.AiView"
+             x:DataType="vm:AiViewModel">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="12">
+        <Border Grid.Row="0" Classes="card">
+            <StackPanel Spacing="8">
+                <TextBlock Text="ASISTENTE IA" Classes="page-title"/>
+                <TextBlock Text="{Binding ConfigurationHint}" Classes="caption" TextWrapping="Wrap"/>
+                <TextBlock Text="Contexto actual del negocio" Classes="field-label"/>
+                <Border Background="{DynamicResource PrimaryHoverBrush}" CornerRadius="6" Padding="12,10">
+                    <TextBlock Text="{Binding ContextSummary}" FontSize="11.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                </Border>
+                <TextBlock Text="Pregunta" Classes="field-label"/>
+                <TextBox Text="{Binding QuestionInput, Mode=TwoWay}" Height="76" AcceptsReturn="True"
+                         TextWrapping="Wrap" PlaceholderText="Ej: ¿Qué productos conviene reponer esta semana?"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Consultar" Classes="primary" Command="{Binding AskCommand}"/>
+                    <Button Content="Actualizar contexto" Classes="secondary" Command="{Binding RefreshContextCommand}"/>
+                    <Button Content="Limpiar" Classes="ghost" Command="{Binding ClearCommand}"/>
+                </StackPanel>
+                <Border Classes="success-box"
+                        IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusColor}"
+                               FontSize="11.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Classes="card">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <TextBlock Text="{Binding ResponseText}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           IsVisible="{Binding ResponseText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,69 +1,162 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SS.App"
-             xmlns:local="using:SS"
-             RequestedThemeVariant="Light">
+             xmlns:local="using:SS">
 
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
 
     <Application.Resources>
-        <!-- Primary Purple Palette -->
-        <Color x:Key="PrimaryDark">#4A148C</Color>
-        <Color x:Key="PrimaryMedium">#7B1FA2</Color>
-        <Color x:Key="PrimaryLight">#BB8FCE</Color>
-        <Color x:Key="PrimarySurface">#E8DAEF</Color>
-        <Color x:Key="PrimaryHover">#F3E5F5</Color>
-        <Color x:Key="PrimarySurfaceLight">#F5F0FA</Color>
-        <Color x:Key="PrimaryBackground">#FBF8FE</Color>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <Color x:Key="PrimaryDark">#0F172A</Color>
+                    <Color x:Key="PrimaryMedium">#2563EB</Color>
+                    <Color x:Key="PrimaryLight">#64748B</Color>
+                    <Color x:Key="PrimarySurface">#E2E8F0</Color>
+                    <Color x:Key="PrimaryHover">#F1F5F9</Color>
+                    <Color x:Key="PrimarySurfaceLight">#F8FAFC</Color>
+                    <Color x:Key="PrimaryBackground">#FFFFFF</Color>
 
-        <!-- Neutrals -->
-        <Color x:Key="BackgroundApp">#FAF3F7</Color>
-        <Color x:Key="BackgroundCard">#FFFFFF</Color>
-        <Color x:Key="TextPrimary">#2D1B4E</Color>
-        <Color x:Key="TextSecondary">#6C3483</Color>
-        <Color x:Key="TextMuted">#9C8EBF</Color>
-        <Color x:Key="TextLight">#BBB0CB</Color>
-        <Color x:Key="BorderLight">#E0D4ED</Color>
-        <Color x:Key="Separator">#F0EAF5</Color>
+                    <Color x:Key="BackgroundApp">#F1F5F9</Color>
+                    <Color x:Key="BackgroundCard">#FFFFFF</Color>
+                    <Color x:Key="TextPrimary">#0F172A</Color>
+                    <Color x:Key="TextSecondary">#475569</Color>
+                    <Color x:Key="TextMuted">#64748B</Color>
+                    <Color x:Key="TextLight">#94A3B8</Color>
+                    <Color x:Key="BorderLight">#E2E8F0</Color>
+                    <Color x:Key="Separator">#E2E8F0</Color>
 
-        <!-- Semantic Colors -->
-        <Color x:Key="Success">#4CAF50</Color>
-        <Color x:Key="Warning">#FF9800</Color>
-        <Color x:Key="Danger">#EF5350</Color>
+                    <Color x:Key="Success">#16A34A</Color>
+                    <Color x:Key="Warning">#D97706</Color>
+                    <Color x:Key="Danger">#DC2626</Color>
 
-        <!-- Brush Resources -->
-        <SolidColorBrush x:Key="PrimaryDarkBrush" Color="{StaticResource PrimaryDark}"/>
-        <SolidColorBrush x:Key="PrimaryMediumBrush" Color="{StaticResource PrimaryMedium}"/>
-        <SolidColorBrush x:Key="PrimaryLightBrush" Color="{StaticResource PrimaryLight}"/>
-        <SolidColorBrush x:Key="PrimarySurfaceBrush" Color="{StaticResource PrimarySurface}"/>
-        <SolidColorBrush x:Key="PrimaryHoverBrush" Color="{StaticResource PrimaryHover}"/>
-        <SolidColorBrush x:Key="PrimarySurfaceLightBrush" Color="{StaticResource PrimarySurfaceLight}"/>
-        <SolidColorBrush x:Key="PrimaryBackgroundBrush" Color="{StaticResource PrimaryBackground}"/>
+                    <Color x:Key="SuccessSoft">#F0FDF4</Color>
+                    <Color x:Key="SuccessBorder">#BBF7D0</Color>
+                    <Color x:Key="ErrorSoft">#FEF2F2</Color>
+                    <Color x:Key="ErrorBorder">#FECACA</Color>
+                    <Color x:Key="WarningSoft">#FFFBEB</Color>
+                    <Color x:Key="WarningBorder">#FDE68A</Color>
+                    <Color x:Key="WarningText">#92400E</Color>
+                    <Color x:Key="Selected">#DBEAFE</Color>
+                    <Color x:Key="SecondaryHover">#CBD5E1</Color>
 
-        <SolidColorBrush x:Key="BackgroundAppBrush" Color="{StaticResource BackgroundApp}"/>
-        <SolidColorBrush x:Key="BackgroundCardBrush" Color="{StaticResource BackgroundCard}"/>
-        <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimary}"/>
-        <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondary}"/>
-        <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMuted}"/>
-        <SolidColorBrush x:Key="TextLightBrush" Color="{StaticResource TextLight}"/>
-        <SolidColorBrush x:Key="BorderLightBrush" Color="{StaticResource BorderLight}"/>
-        <SolidColorBrush x:Key="SeparatorBrush" Color="{StaticResource Separator}"/>
+                    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="{StaticResource PrimaryDark}"/>
+                    <SolidColorBrush x:Key="PrimaryMediumBrush" Color="{StaticResource PrimaryMedium}"/>
+                    <SolidColorBrush x:Key="PrimaryLightBrush" Color="{StaticResource PrimaryLight}"/>
+                    <SolidColorBrush x:Key="PrimarySurfaceBrush" Color="{StaticResource PrimarySurface}"/>
+                    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="{StaticResource PrimaryHover}"/>
+                    <SolidColorBrush x:Key="PrimarySurfaceLightBrush" Color="{StaticResource PrimarySurfaceLight}"/>
+                    <SolidColorBrush x:Key="PrimaryBackgroundBrush" Color="{StaticResource PrimaryBackground}"/>
 
-        <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource Success}"/>
-        <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource Warning}"/>
-        <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource Danger}"/>
+                    <SolidColorBrush x:Key="BackgroundAppBrush" Color="{StaticResource BackgroundApp}"/>
+                    <SolidColorBrush x:Key="BackgroundCardBrush" Color="{StaticResource BackgroundCard}"/>
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimary}"/>
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondary}"/>
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMuted}"/>
+                    <SolidColorBrush x:Key="TextLightBrush" Color="{StaticResource TextLight}"/>
+                    <SolidColorBrush x:Key="BorderLightBrush" Color="{StaticResource BorderLight}"/>
+                    <SolidColorBrush x:Key="SeparatorBrush" Color="{StaticResource Separator}"/>
 
-        <!-- Gradient Brushes -->
-        <LinearGradientBrush x:Key="CheckoutGradient" StartPoint="0%,0%" EndPoint="100%,100%">
-            <GradientStop Color="#7B1FA2" Offset="0"/>
-            <GradientStop Color="#4A148C" Offset="1"/>
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="CheckoutGradientHover" StartPoint="0%,0%" EndPoint="100%,100%">
-            <GradientStop Color="#9C27B0" Offset="0"/>
-            <GradientStop Color="#6A1B9A" Offset="1"/>
-        </LinearGradientBrush>
+                    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource Success}"/>
+                    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource Warning}"/>
+                    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource Danger}"/>
+
+                    <SolidColorBrush x:Key="SuccessSoftBrush" Color="{StaticResource SuccessSoft}"/>
+                    <SolidColorBrush x:Key="SuccessBorderBrush" Color="{StaticResource SuccessBorder}"/>
+                    <SolidColorBrush x:Key="ErrorSoftBrush" Color="{StaticResource ErrorSoft}"/>
+                    <SolidColorBrush x:Key="ErrorBorderBrush" Color="{StaticResource ErrorBorder}"/>
+                    <SolidColorBrush x:Key="WarningSoftBrush" Color="{StaticResource WarningSoft}"/>
+                    <SolidColorBrush x:Key="WarningBorderBrush" Color="{StaticResource WarningBorder}"/>
+                    <SolidColorBrush x:Key="WarningTextBrush" Color="{StaticResource WarningText}"/>
+                    <SolidColorBrush x:Key="SelectedBrush" Color="{StaticResource Selected}"/>
+                    <SolidColorBrush x:Key="SecondaryHoverBrush" Color="{StaticResource SecondaryHover}"/>
+
+                    <LinearGradientBrush x:Key="CheckoutGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#2563EB" Offset="0"/>
+                        <GradientStop Color="#1D4ED8" Offset="1"/>
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="CheckoutGradientHover" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#1D4ED8" Offset="0"/>
+                        <GradientStop Color="#1E40AF" Offset="1"/>
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <Color x:Key="PrimaryDark">#F8FAFC</Color>
+                    <Color x:Key="PrimaryMedium">#3B82F6</Color>
+                    <Color x:Key="PrimaryLight">#94A3B8</Color>
+                    <Color x:Key="PrimarySurface">#334155</Color>
+                    <Color x:Key="PrimaryHover">#1E293B</Color>
+                    <Color x:Key="PrimarySurfaceLight">#0F172A</Color>
+                    <Color x:Key="PrimaryBackground">#111827</Color>
+
+                    <Color x:Key="BackgroundApp">#0B1220</Color>
+                    <Color x:Key="BackgroundCard">#111827</Color>
+                    <Color x:Key="TextPrimary">#F1F5F9</Color>
+                    <Color x:Key="TextSecondary">#CBD5E1</Color>
+                    <Color x:Key="TextMuted">#94A3B8</Color>
+                    <Color x:Key="TextLight">#64748B</Color>
+                    <Color x:Key="BorderLight">#334155</Color>
+                    <Color x:Key="Separator">#1E293B</Color>
+
+                    <Color x:Key="Success">#22C55E</Color>
+                    <Color x:Key="Warning">#F59E0B</Color>
+                    <Color x:Key="Danger">#EF4444</Color>
+
+                    <Color x:Key="SuccessSoft">#052E16</Color>
+                    <Color x:Key="SuccessBorder">#166534</Color>
+                    <Color x:Key="ErrorSoft">#450A0A</Color>
+                    <Color x:Key="ErrorBorder">#991B1B</Color>
+                    <Color x:Key="WarningSoft">#451A03</Color>
+                    <Color x:Key="WarningBorder">#92400E</Color>
+                    <Color x:Key="WarningText">#FCD34D</Color>
+                    <Color x:Key="Selected">#1E3A8A</Color>
+                    <Color x:Key="SecondaryHover">#475569</Color>
+
+                    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="{StaticResource PrimaryDark}"/>
+                    <SolidColorBrush x:Key="PrimaryMediumBrush" Color="{StaticResource PrimaryMedium}"/>
+                    <SolidColorBrush x:Key="PrimaryLightBrush" Color="{StaticResource PrimaryLight}"/>
+                    <SolidColorBrush x:Key="PrimarySurfaceBrush" Color="{StaticResource PrimarySurface}"/>
+                    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="{StaticResource PrimaryHover}"/>
+                    <SolidColorBrush x:Key="PrimarySurfaceLightBrush" Color="{StaticResource PrimarySurfaceLight}"/>
+                    <SolidColorBrush x:Key="PrimaryBackgroundBrush" Color="{StaticResource PrimaryBackground}"/>
+
+                    <SolidColorBrush x:Key="BackgroundAppBrush" Color="{StaticResource BackgroundApp}"/>
+                    <SolidColorBrush x:Key="BackgroundCardBrush" Color="{StaticResource BackgroundCard}"/>
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimary}"/>
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondary}"/>
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMuted}"/>
+                    <SolidColorBrush x:Key="TextLightBrush" Color="{StaticResource TextLight}"/>
+                    <SolidColorBrush x:Key="BorderLightBrush" Color="{StaticResource BorderLight}"/>
+                    <SolidColorBrush x:Key="SeparatorBrush" Color="{StaticResource Separator}"/>
+
+                    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource Success}"/>
+                    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource Warning}"/>
+                    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource Danger}"/>
+
+                    <SolidColorBrush x:Key="SuccessSoftBrush" Color="{StaticResource SuccessSoft}"/>
+                    <SolidColorBrush x:Key="SuccessBorderBrush" Color="{StaticResource SuccessBorder}"/>
+                    <SolidColorBrush x:Key="ErrorSoftBrush" Color="{StaticResource ErrorSoft}"/>
+                    <SolidColorBrush x:Key="ErrorBorderBrush" Color="{StaticResource ErrorBorder}"/>
+                    <SolidColorBrush x:Key="WarningSoftBrush" Color="{StaticResource WarningSoft}"/>
+                    <SolidColorBrush x:Key="WarningBorderBrush" Color="{StaticResource WarningBorder}"/>
+                    <SolidColorBrush x:Key="WarningTextBrush" Color="{StaticResource WarningText}"/>
+                    <SolidColorBrush x:Key="SelectedBrush" Color="{StaticResource Selected}"/>
+                    <SolidColorBrush x:Key="SecondaryHoverBrush" Color="{StaticResource SecondaryHover}"/>
+
+                    <LinearGradientBrush x:Key="CheckoutGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#3B82F6" Offset="0"/>
+                        <GradientStop Color="#1D4ED8" Offset="1"/>
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="CheckoutGradientHover" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#60A5FA" Offset="0"/>
+                        <GradientStop Color="#2563EB" Offset="1"/>
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>

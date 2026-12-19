@@ -31,7 +31,7 @@ public class CategoryRepository
                 Id = reader.GetInt32(0),
                 Name = reader.GetString(1),
                 Icon = reader.IsDBNull(2) ? "" : reader.GetString(2),
-                Color = reader.IsDBNull(3) ? "#7B1FA2" : reader.GetString(3)
+                Color = reader.IsDBNull(3) ? "#2563EB" : reader.GetString(3)
             });
         }
         return result;
@@ -54,7 +54,7 @@ public class CategoryRepository
                 Id = reader.GetInt32(0),
                 Name = reader.GetString(1),
                 Icon = reader.IsDBNull(2) ? "" : reader.GetString(2),
-                Color = reader.IsDBNull(3) ? "#7B1FA2" : reader.GetString(3)
+                Color = reader.IsDBNull(3) ? "#2563EB" : reader.GetString(3)
             };
         }
         return null;

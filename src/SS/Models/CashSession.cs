@@ -27,5 +27,5 @@ public partial class CashSession : ObservableObject
     public string ExpectedCashLabel => $"${ExpectedCash:F2}";
     public string ClosingLabel => ClosingAmount.HasValue ? $"${ClosingAmount.Value:F2}" : "—";
     public string DifferenceLabel => Difference.HasValue ? $"${Difference.Value:F2}" : "—";
-    public string DifferenceColor => Difference.HasValue && Difference.Value < 0 ? "#EF5350" : "#4CAF50";
+    public string DifferenceColor => Difference.HasValue && Difference.Value < 0 ? "#DC2626" : "#16A34A";
 }

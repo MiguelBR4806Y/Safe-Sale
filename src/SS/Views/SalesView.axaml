@@ -1,470 +1,381 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SS.ViewModels"
+             xmlns:md="using:SS.Models"
              xmlns:conv="using:SS.Converters"
              x:Class="SS.Views.SalesView"
              x:DataType="vm:SalesViewModel">
 
     <UserControl.Resources>
         <conv:BoolToStringConverter x:Key="CameraTextConverter"
-                                     TrueValue="Cerrar Cámara"
-                                     FalseValue="Iniciar Cámara"/>
+                                     TrueValue="Cerrar cámara"
+                                     FalseValue="Iniciar cámara"/>
         <conv:BoolToColorConverter x:Key="CameraColorConverter"
-                                     TrueColor="#EF5350"
-                                     FalseColor="#4CAF50"/>
+                                     TrueColor="#DC2626"
+                                     FalseColor="#16A34A"/>
         <conv:BoolToStringConverter x:Key="MobileTextConverter"
-                                     TrueValue="Cerrar Móvil"
-                                     FalseValue="Escanear Móvil"/>
+                                     TrueValue="Cerrar móvil"
+                                     FalseValue="Escanear móvil"/>
         <conv:BoolToColorConverter x:Key="MobileColorConverter"
-                                     TrueColor="#EF5350"
-                                     FalseColor="#7B1FA2"/>
+                                     TrueColor="#DC2626"
+                                     FalseColor="#2563EB"/>
     </UserControl.Resources>
 
-    <Border Background="#FAF3F7" CornerRadius="8">
-        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="16">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="10">
 
-            <!-- Row 0: Titulo + Busqueda por nombre -->
-            <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,8">
-                <TextBlock Text="VENTAS" FontSize="24" FontWeight="Bold"
-                           Foreground="#4A148C" HorizontalAlignment="Center"/>
-                <Border Background="#FFFFFF" CornerRadius="10" Padding="16" BoxShadow="0 2 8 0 #11000000">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <AutoCompleteBox Width="300" Height="32" FontSize="12"
-                                         PlaceholderText="Buscar producto por nombre..."
-                                         Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         ItemsSource="{Binding ProductSuggestions}"
-                                         FilterMode="Contains"
-                                         MinimumPrefixLength="1"
-                                         MaxDropDownHeight="300">
-                            <AutoCompleteBox.KeyBindings>
-                                <KeyBinding Gesture="Enter" Command="{Binding AddByNameCommand}"/>
-                            </AutoCompleteBox.KeyBindings>
-                        </AutoCompleteBox>
-                        <Button Content="Agregar" Classes="secondary"
-                                Command="{Binding AddByNameCommand}"/>
-                    </StackPanel>
-                </Border>
+        <!-- Búsqueda por nombre -->
+        <Border Grid.Row="0" Classes="card">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <TextBlock Text="VENTAS" Classes="page-title" VerticalAlignment="Center"/>
+                <AutoCompleteBox Grid.Column="1" Height="34" FontSize="12"
+                                 PlaceholderText="Buscar producto por nombre..."
+                                 Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ItemsSource="{Binding ProductSuggestions}"
+                                 FilterMode="Contains"
+                                 MinimumPrefixLength="1"
+                                 MaxDropDownHeight="300">
+                    <AutoCompleteBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding AddByNameCommand}"/>
+                    </AutoCompleteBox.KeyBindings>
+                </AutoCompleteBox>
+                <Button Grid.Column="2" Content="Agregar" Classes="secondary"
+                        Command="{Binding AddByNameCommand}"/>
+            </Grid>
+        </Border>
+
+        <!-- KPIs -->
+        <Border Grid.Row="1" Classes="card">
+            <Grid ColumnDefinitions="*,*,*,*">
+                <StackPanel Grid.Column="0" HorizontalAlignment="Center" Spacing="2">
+                    <TextBlock Text="ITEMS" Classes="kpi-label"/>
+                    <TextBlock Text="{Binding CartCount}" Classes="kpi-value"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" HorizontalAlignment="Center" Spacing="2">
+                    <TextBlock Text="TOTAL" Classes="kpi-label"/>
+                    <TextBlock Text="{Binding CartTotal, StringFormat='{}${0:F2}'}" Classes="kpi-value"
+                               Foreground="{DynamicResource PrimaryMediumBrush}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" HorizontalAlignment="Center" Spacing="2">
+                    <TextBlock Text="MÉTODO DE PAGO" Classes="kpi-label"/>
+                    <TextBlock Text="{Binding SelectedPaymentMethod}" FontSize="16" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="3" HorizontalAlignment="Center" Spacing="2">
+                    <TextBlock Text="ÚLTIMA VENTA" Classes="kpi-label"/>
+                    <TextBlock Text="{Binding LastSaleSummary}" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Escáneres y código manual -->
+        <Border Grid.Row="2" Classes="card">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="Cámara:" Classes="field-label" VerticalAlignment="Center"/>
+                    <ComboBox ItemsSource="{Binding AvailableCameras}"
+                              SelectedIndex="{Binding SelectedCameraIndex}"
+                              MinWidth="160" Height="30" FontSize="11"/>
+                </StackPanel>
+                <Button Command="{Binding ToggleCameraCommand}" Classes="secondary"
+                        Content="{Binding IsCameraActive, Converter={StaticResource CameraTextConverter}}"
+                        Background="{Binding IsCameraActive, Converter={StaticResource CameraColorConverter}}"
+                        Foreground="White"/>
+                <Button Command="{Binding ToggleMobileScannerCommand}" Classes="secondary"
+                        Content="{Binding IsMobileScannerActive, Converter={StaticResource MobileTextConverter}}"
+                        Background="{Binding IsMobileScannerActive, Converter={StaticResource MobileColorConverter}}"
+                        Foreground="White"/>
+                <Border Width="1" Height="26" Background="{DynamicResource BorderLightBrush}"/>
+                <TextBlock Text="Código manual:" Classes="field-label" VerticalAlignment="Center"/>
+                <AutoCompleteBox Width="270" Height="32" FontSize="12"
+                                 PlaceholderText="Escriba o escanee el código..."
+                                 Text="{Binding BarcodeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ItemsSource="{Binding BarcodeSuggestions}"
+                                 FilterMode="Contains"
+                                 MinimumPrefixLength="1"
+                                 MaxDropDownHeight="300">
+                    <AutoCompleteBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding AddByBarcodeCommand}"/>
+                    </AutoCompleteBox.KeyBindings>
+                </AutoCompleteBox>
+                <Button Content="Buscar" Classes="secondary" Command="{Binding AddByBarcodeCommand}"/>
             </StackPanel>
+        </Border>
 
-            <!-- Row 1: Metricas de venta (KPIs) -->
-            <Border Grid.Row="1" Background="#FFFFFF" CornerRadius="10" Padding="14"
-                    BoxShadow="0 2 8 0 #11000000" Margin="0,0,0,8">
-                <Grid ColumnDefinitions="*,*,*,*">
-                    <!-- Items -->
-                    <StackPanel Grid.Column="0" HorizontalAlignment="Center" Spacing="2">
-                        <TextBlock Text="&#x1F6D2;" FontSize="18" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Items" FontSize="10" FontWeight="SemiBold"
-                                   Foreground="#9C8EBF" HorizontalAlignment="Center"/>
-                        <TextBlock Text="{Binding CartCount}" FontSize="22"
-                                   FontWeight="Bold" Foreground="#4A148C" HorizontalAlignment="Center"/>
+        <!-- Vista previa cámara / QR -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+            <Border Grid.Column="0" Classes="card" Margin="0,0,6,0" Padding="10"
+                    IsVisible="{Binding IsCameraActive}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Escáner de cámara" Classes="field-label"/>
+                    <Border Classes="card-flat" Padding="6"
+                            IsVisible="{Binding ScanFeedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding ScanFeedback}" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{Binding ScanFeedbackColor}"/>
+                    </Border>
+                    <Grid Height="130" ClipToBounds="True">
+                        <Image Source="{Binding CameraPreview}" Stretch="UniformToFill"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               RenderTransformOrigin="50%,50%">
+                            <Image.RenderTransform>
+                                <ScaleTransform ScaleX="-1" ScaleY="1"/>
+                            </Image.RenderTransform>
+                        </Image>
+                        <Border BorderBrush="#2563EB" BorderThickness="2" CornerRadius="6" Margin="20,14"
+                                Background="#11000000"/>
+                        <TextBlock Text="Coloque el código dentro del marco"
+                                   FontSize="9" Foreground="White" Background="#AA000000"
+                                   HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                   Margin="0,0,0,6" Padding="6,2"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Classes="card" Padding="8" IsVisible="{Binding IsMobileScannerActive}">
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <Image Source="{Binding MobileQrBitmap}" Width="60" Height="60" Stretch="Uniform"/>
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="Escáner móvil" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding MobileUrl}" FontSize="7" Foreground="{DynamicResource TextMutedBrush}"
+                                   TextWrapping="Wrap" MaxWidth="130"/>
                     </StackPanel>
-                    <!-- Total -->
-                    <StackPanel Grid.Column="1" HorizontalAlignment="Center" Spacing="2">
-                        <TextBlock Text="&#x1F4B0;" FontSize="18" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Total" FontSize="10" FontWeight="SemiBold"
-                                   Foreground="#9C8EBF" HorizontalAlignment="Center"/>
-                        <TextBlock Text="{Binding CartTotal, StringFormat='{}${0:F2}'}" FontSize="20"
-                                   FontWeight="Bold" Foreground="#7B1FA2" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                    <!-- Metodo de pago -->
-                    <StackPanel Grid.Column="2" HorizontalAlignment="Center" Spacing="2">
-                        <TextBlock Text="&#x1F4B3;" FontSize="18" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Método de pago" FontSize="10" FontWeight="SemiBold"
-                                   Foreground="#9C8EBF" HorizontalAlignment="Center"/>
-                        <TextBlock Text="{Binding SelectedPaymentMethod}" FontSize="16"
-                                   FontWeight="Bold" Foreground="#4CAF50" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                    <!-- Última venta -->
-                    <StackPanel Grid.Column="3" HorizontalAlignment="Center" Spacing="2">
-                        <TextBlock Text="&#x1F552;" FontSize="18" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Última venta" FontSize="10" FontWeight="SemiBold"
-                                   Foreground="#9C8EBF" HorizontalAlignment="Center"/>
-                        <TextBlock Text="{Binding LastSaleSummary}" FontSize="14"
-                                   FontWeight="Bold" Foreground="#FF9800" HorizontalAlignment="Center"/>
-                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Carrito + Resumen -->
+        <Grid Grid.Row="4" ColumnDefinitions="*,380" ColumnSpacing="12">
+            <!-- Carrito -->
+            <Border Grid.Column="0" Classes="card">
+                <Grid RowDefinitions="Auto,Auto,*">
+                    <Border Grid.Row="0" Background="{DynamicResource PrimaryHoverBrush}" CornerRadius="6"
+                            Padding="12,8" Margin="0,0,0,8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Carrito de compras" Classes="section-title" VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Classes="badge" IsVisible="{Binding HasCartItems}">
+                                <TextBlock Text="{Binding CartCountLabel}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryMediumBrush}"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" IsVisible="{Binding HasCartItems}"
+                            BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderLightBrush}"
+                            Margin="12,0,12,2" Padding="0,2,0,6">
+                        <Grid ColumnDefinitions="*,140,90,36">
+                            <TextBlock Text="PRODUCTO" Classes="kpi-label"/>
+                            <TextBlock Grid.Column="1" Text="CANT." Classes="kpi-label" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="SUBTOTAL" Classes="kpi-label" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="2">
+                        <ListBox ItemsSource="{Binding CartItems}" IsVisible="{Binding HasCartItems}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="10,9" Background="{DynamicResource BackgroundCardBrush}"
+                                            BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
+                                            CornerRadius="6" Margin="0,3">
+                                        <Grid ColumnDefinitions="*,140,90,36">
+                                            <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,6,0">
+                                                <SelectableTextBlock Text="{Binding ProductName}" FontSize="13"
+                                                                     FontWeight="SemiBold"
+                                                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                     TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding PriceLabel}" FontSize="10.5"
+                                                           Foreground="{DynamicResource TextMutedBrush}"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Background="{DynamicResource PrimaryHoverBrush}"
+                                                    CornerRadius="12" Padding="6,4" HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <Button Content="-" Classes="icon"
+                                                            Background="{DynamicResource PrimarySurfaceBrush}"
+                                                            Foreground="{DynamicResource PrimaryDarkBrush}"
+                                                            IsEnabled="{Binding CanDecrease}"
+                                                            Command="{Binding $parent[ListBox].((vm:SalesViewModel)DataContext).DecreaseQtyCommand}"
+                                                            CommandParameter="{Binding}"/>
+                                                    <TextBlock Text="{Binding Quantity}" FontSize="13" FontWeight="Bold"
+                                                               Foreground="{DynamicResource PrimaryDarkBrush}"
+                                                               Width="26" HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"/>
+                                                    <Button Content="+" Classes="icon"
+                                                            Background="{DynamicResource PrimarySurfaceBrush}"
+                                                            Foreground="{DynamicResource PrimaryDarkBrush}"
+                                                            IsEnabled="{Binding CanIncrease}"
+                                                            Command="{Binding $parent[ListBox].((vm:SalesViewModel)DataContext).IncreaseQtyCommand}"
+                                                            CommandParameter="{Binding}"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <TextBlock Grid.Column="2" Text="{Binding Subtotal, StringFormat='{}${0:F2}'}"
+                                                       FontSize="14" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource PrimaryMediumBrush}"
+                                                       VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                            <Button Grid.Column="3" Content="X" Classes="icon"
+                                                    FontSize="11" Background="{DynamicResource ErrorSoftBrush}"
+                                                    Foreground="{DynamicResource DangerBrush}"
+                                                    Command="{Binding $parent[ListBox].((vm:SalesViewModel)DataContext).RemoveFromCartCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <StackPanel IsVisible="{Binding IsCartEmpty}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Text="El carrito está vacío" FontSize="14"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Escanee un código o busque por nombre para agregar productos"
+                                       FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
                 </Grid>
             </Border>
 
-            <!-- Row 2: Escaneres + codigo manual en una sola fila -->
-            <Border Grid.Row="2" Classes="card" Margin="0,0,0,8">
-                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                        <TextBlock Text="Cámara:" FontSize="11" Foreground="#4A148C"
-                                   VerticalAlignment="Center"/>
-                        <ComboBox ItemsSource="{Binding AvailableCameras}"
-                                  SelectedIndex="{Binding SelectedCameraIndex}"
-                                  MinWidth="180" Height="28" FontSize="11"/>
-                    </StackPanel>
-                    <Button Command="{Binding ToggleCameraCommand}" Classes="secondary"
-                            Content="{Binding IsCameraActive, Converter={StaticResource CameraTextConverter}}"
-                            Background="{Binding IsCameraActive, Converter={StaticResource CameraColorConverter}}"/>
-                    <Button Command="{Binding ToggleMobileScannerCommand}" Classes="primary"
-                            Content="{Binding IsMobileScannerActive, Converter={StaticResource MobileTextConverter}}"/>
-                    <Border Width="1" Height="28" Background="#F0EAF5"/>
-                    <TextBlock Text="O ingrese código manualmente:" Classes="card-label"
-                               VerticalAlignment="Center"/>
-                    <AutoCompleteBox Width="280" Height="32" FontSize="12"
-                                     PlaceholderText="Escriba o escanee el código..."
-                                     Text="{Binding BarcodeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     ItemsSource="{Binding BarcodeSuggestions}"
-                                     FilterMode="Contains"
-                                     MinimumPrefixLength="1"
-                                     MaxDropDownHeight="300">
-                        <AutoCompleteBox.KeyBindings>
-                            <KeyBinding Gesture="Enter"
-                                        Command="{Binding AddByBarcodeCommand}"/>
-                        </AutoCompleteBox.KeyBindings>
-                    </AutoCompleteBox>
-                    <Button Content="Buscar" Classes="secondary"
-                            Command="{Binding AddByBarcodeCommand}"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Row 3: Vista previa de camara + QR movil -->
-            <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
-                <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="10" Padding="12" Margin="0,0,6,8"
-                        BoxShadow="0 2 8 0 #11000000"
-                        IsVisible="{Binding IsCameraActive}">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="Escáner de Cámara" FontSize="12" Foreground="#4A148C" FontWeight="SemiBold"/>
-                        <Border CornerRadius="6" Padding="6" Background="#F5F5F5"
-                                IsVisible="{Binding ScanFeedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                            <TextBlock Text="{Binding ScanFeedback}" FontSize="10" FontWeight="SemiBold"
-                                       Foreground="{Binding ScanFeedbackColor}"/>
+            <!-- Resumen -->
+            <Border Grid.Column="1" Classes="card">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="10">
+                        <Border Background="{DynamicResource PrimaryHoverBrush}" CornerRadius="6" Padding="12,8">
+                            <TextBlock Text="Resumen de venta" Classes="section-title"/>
                         </Border>
-                        <Grid Height="140" ClipToBounds="True">
-                            <Image Source="{Binding CameraPreview}" Stretch="UniformToFill"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   RenderTransformOrigin="50%,50%">
-                                <Image.RenderTransform>
-                                    <ScaleTransform ScaleX="-1" ScaleY="1"/>
-                                </Image.RenderTransform>
-                            </Image>
-                            <Border BorderBrush="#4CAF50" BorderThickness="2" CornerRadius="6" Margin="20,15"
-                                    Background="#11000000"/>
-                            <TextBlock Text="Coloque el código dentro del marco"
-                                       FontSize="9" Foreground="White" Background="#AA000000"
-                                       HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                                       Margin="0,0,0,6" Padding="6,2"/>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="1" Background="#F5F0FA" CornerRadius="10" Padding="8" Margin="0,0,0,8"
-                        IsVisible="{Binding IsMobileScannerActive}">
-                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                        <Image Source="{Binding MobileQrBitmap}" Width="60" Height="60" Stretch="Uniform"/>
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Móvil" FontSize="10" Foreground="#6C3483"/>
-                            <TextBlock Text="{Binding MobileUrl}" FontSize="7" Foreground="#BB8FCE"
-                                       TextWrapping="Wrap" MaxWidth="120"/>
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-            </Grid>
 
-            <!-- Row 4: Carrito + Resumen -->
-            <Grid Grid.Row="4" ColumnDefinitions="*,350">
+                        <Border Background="{DynamicResource WarningSoftBrush}"
+                                BorderBrush="{DynamicResource WarningBorderBrush}"
+                                BorderThickness="1" CornerRadius="6"
+                                Padding="10,8" IsVisible="{Binding IsCashClosed}">
+                            <TextBlock Text="{Binding CashSessionStatus}" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap"/>
+                        </Border>
 
-                <!-- ===================== Carrito ===================== -->
-                <Border Grid.Column="0" Classes="card" Margin="0,0,6,0">
-                    <Grid RowDefinitions="Auto,Auto,*">
+                        <Border Background="{DynamicResource PrimaryHoverBrush}" CornerRadius="6" Padding="10,8"
+                                BorderThickness="3,0,0,0" BorderBrush="{Binding StatusColor}"
+                                IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{Binding StatusMessage}" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{Binding StatusColor}" TextWrapping="Wrap"/>
+                        </Border>
 
-                        <!-- Header de seccion -->
-                        <Border Grid.Row="0" Background="#F5F0FA" CornerRadius="10"
-                                Padding="14,10" Margin="0,0,0,8">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                    <TextBlock Text="&#x1F6D2;" FontSize="16" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Carrito de Compras" FontSize="14" FontWeight="Bold"
-                                               Foreground="#4A148C" VerticalAlignment="Center"/>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                            <Border Grid.Column="0" Background="{DynamicResource PrimaryHoverBrush}" CornerRadius="6" Padding="10,8">
+                                <StackPanel HorizontalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="ITEMS" Classes="kpi-label" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding CartCount}" FontSize="18" FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryDarkBrush}" HorizontalAlignment="Center"/>
                                 </StackPanel>
-                                <Border Grid.Column="1" Background="#7B1FA2" CornerRadius="10"
-                                        Padding="10,3" VerticalAlignment="Center"
-                                        IsVisible="{Binding HasCartItems}">
-                                    <TextBlock Text="{Binding CartCountLabel}"
-                                               FontSize="11" FontWeight="Bold" Foreground="White"/>
-                                </Border>
-                            </Grid>
-                        </Border>
+                            </Border>
+                            <Border Grid.Column="1" Background="{DynamicResource PrimaryHoverBrush}" CornerRadius="6" Padding="10,8">
+                                <StackPanel HorizontalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="TOTAL" Classes="kpi-label" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding CartTotal, StringFormat='{}${0:F2}'}" FontSize="17"
+                                               FontWeight="Bold" Foreground="{DynamicResource PrimaryMediumBrush}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
 
-                        <!-- Encabezados de columna -->
-                        <Border Grid.Row="1" IsVisible="{Binding HasCartItems}"
-                                BorderThickness="0,0,0,1" BorderBrush="#F0EAF5"
-                                Margin="12,0,12,2" Padding="0,2,0,6">
-                            <Grid ColumnDefinitions="*,150,90,40">
-                                <TextBlock Grid.Column="0" Text="PRODUCTO" FontSize="10"
-                                           FontWeight="SemiBold" Foreground="#9C8EBF"/>
-                                <TextBlock Grid.Column="1" Text="CANT." FontSize="10"
-                                           FontWeight="SemiBold" Foreground="#9C8EBF"
-                                           HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Column="2" Text="SUBTOTAL" FontSize="10"
-                                           FontWeight="SemiBold" Foreground="#9C8EBF"
-                                           HorizontalAlignment="Right"/>
-                                <TextBlock Grid.Column="3" Text=""/>
-                            </Grid>
-                        </Border>
+                        <Border Classes="separator"/>
 
-                        <!-- Lista con scroll interno / estado vacio -->
-                        <Grid Grid.Row="2">
-                            <ListBox ItemsSource="{Binding CartItems}"
-                                     IsVisible="{Binding HasCartItems}">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Padding="10,9"
-                                                Background="#FFFFFF"
-                                                BorderBrush="#F0EAF5"
-                                                BorderThickness="1"
-                                                CornerRadius="8"
-                                                Margin="0,3">
-                                            <Grid ColumnDefinitions="*,150,90,40">
-                                                <!-- Producto + precio unitario -->
-                                                <StackPanel Grid.Column="0" VerticalAlignment="Center"
-                                                            Spacing="2" Margin="0,0,6,0">
-                                                    <SelectableTextBlock Text="{Binding ProductName}"
-                                                               FontSize="13" FontWeight="SemiBold"
-                                                               Foreground="#2D1B4E"
-                                                               TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Text="{Binding PriceLabel}"
-                                                               FontSize="10" Foreground="#9C8EBF"/>
-                                                </StackPanel>
-
-                                                <!-- Controles de cantidad en pill -->
-                                                <Border Grid.Column="1"
-                                                        Background="#F3E5F5" CornerRadius="14"
-                                                        Padding="6,4"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                                        <Button Content="-"
-                                                                Classes="icon"
-                                                                Background="{StaticResource PrimarySurfaceBrush}"
-                                                                Foreground="{StaticResource PrimaryDarkBrush}"
-                                                                IsEnabled="{Binding CanDecrease}"
-                                                                Command="{Binding $parent[ListBox].((vm:SalesViewModel)DataContext).DecreaseQtyCommand}"
-                                                                CommandParameter="{Binding}"/>
-                                                        <TextBlock Text="{Binding Quantity}"
-                                                                   FontSize="13"
-                                                                   FontWeight="Bold"
-                                                                   Foreground="#4A148C"
-                                                                   Width="26"
-                                                                   HorizontalAlignment="Center"
-                                                                   VerticalAlignment="Center"/>
-                                                        <Button Content="+"
-                                                                Classes="icon"
-                                                                Background="{StaticResource PrimarySurfaceBrush}"
-                                                                Foreground="{StaticResource PrimaryDarkBrush}"
-                                                                IsEnabled="{Binding CanIncrease}"
-                                                                Command="{Binding $parent[ListBox].((vm:SalesViewModel)DataContext).IncreaseQtyCommand}"
-                                                                CommandParameter="{Binding}"/>
-                                                    </StackPanel>
-                                                </Border>
-
-                                                <!-- Subtotal -->
-                                                <TextBlock Grid.Column="2"
-                                                           Text="{Binding Subtotal, StringFormat='{}${0:F2}'}"
-                                                           FontSize="14"
-                                                           FontWeight="Bold"
-                                                           Foreground="#7B1FA2"
-                                                           VerticalAlignment="Center"
-                                                           HorizontalAlignment="Right"/>
-
-                                                <!-- Quitar -->
-                                                <Button Grid.Column="3"
-                                                        Content="✕"
-                                                        Classes="icon"
-                                                        FontSize="13"
-                                                        Background="#FFEBEE"
-                                                        Foreground="#EF5350"
-                                                        Command="{Binding $parent[ListBox].((vm:SalesViewModel)DataContext).RemoveFromCartCommand}"
-                                                        CommandParameter="{Binding}"/>
-                                            </Grid>
-                                        </Border>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Cliente" Classes="field-label"/>
+                            <ComboBox ItemsSource="{Binding Clients}" SelectedItem="{Binding SelectedClient, Mode=TwoWay}"
+                                      PlaceholderText="Consumidor final" HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="md:Client">
+                                        <TextBlock Text="{Binding DisplayLabel}"/>
                                     </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Text="{Binding CreditAvailableLabel}" Classes="caption"
+                                       IsVisible="{Binding IsCreditPayment}"/>
+                        </StackPanel>
 
-                            <!-- Estado vacio del carrito -->
-                            <StackPanel IsVisible="{Binding IsCartEmpty}"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                                        Spacing="4">
-                                <TextBlock Text="&#x1F6D2;" FontSize="30" HorizontalAlignment="Center"/>
-                                <TextBlock Text="El carrito está vacío"
-                                           FontSize="14" Foreground="#9E9E9E"
-                                           HorizontalAlignment="Center"/>
-                                <TextBlock Text="Escanee un código o busque por nombre para agregar productos"
-                                           FontSize="11" Foreground="#BDBDBD"
-                                           HorizontalAlignment="Center"/>
-                            </StackPanel>
-                        </Grid>
-                    </Grid>
-                </Border>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Método de pago" Classes="field-label"/>
+                            <ComboBox ItemsSource="{Binding PaymentMethods}"
+                                      SelectedItem="{Binding SelectedPaymentMethod, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"/>
+                        </StackPanel>
 
-                <!-- ===================== Resumen ===================== -->
-                <Border Grid.Column="1"
-                        Classes="card"
-                        Margin="6,0,0,0">
-                    <!-- Scroll responsivo: si la ventana cambia de tamaño, el resumen hace scroll -->
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="12">
-
-                            <!-- Header de seccion -->
-                            <Border Background="#F5F0FA" CornerRadius="10" Padding="14,10">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Text="&#x1F9FE;" FontSize="16" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Resumen de Venta" FontSize="14" FontWeight="Bold"
-                                               Foreground="#4A148C" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Estado de caja -->
-                            <Border CornerRadius="8"
-                                    Padding="10,9"
-                                    Background="#FFF3E0"
-                                    BorderThickness="3,0,0,0"
-                                    BorderBrush="#FF9800"
-                                    IsVisible="{Binding IsCashClosed}">
-                                <TextBlock Text="{Binding CashSessionStatus}"
-                                           FontSize="12"
-                                           FontWeight="SemiBold"
-                                           Foreground="#E65100"
-                                           TextWrapping="Wrap"/>
-                            </Border>
-
-                            <!-- Feedback unificado -->
-                            <Border CornerRadius="8"
-                                    Padding="10,9"
-                                    Background="#F5F0FA"
-                                    BorderThickness="3,0,0,0"
-                                    BorderBrush="{Binding StatusColor}"
-                                    IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                <TextBlock Text="{Binding StatusMessage}"
-                                           FontSize="12"
-                                           FontWeight="SemiBold"
-                                           Foreground="{Binding StatusColor}"
-                                           TextWrapping="Wrap"/>
-                            </Border>
-
-                            <!-- Tiles de resumen -->
-                            <Grid ColumnDefinitions="*,*">
-                                <Border Grid.Column="0" Background="#F5F0FA" CornerRadius="10"
-                                        Padding="10,8" Margin="0,0,3,0">
-                                    <StackPanel HorizontalAlignment="Center" Spacing="2">
-                                        <TextBlock Text="&#x1F6D2;" FontSize="14" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="Items" FontSize="10" FontWeight="SemiBold"
-                                                   Foreground="#9C8EBF" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="{Binding CartCount}" FontSize="20"
-                                                   FontWeight="Bold" Foreground="#4A148C"
-                                                   HorizontalAlignment="Center"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Grid.Column="1" Background="#F5F0FA" CornerRadius="10"
-                                        Padding="10,8" Margin="3,0,0,0">
-                                    <StackPanel HorizontalAlignment="Center" Spacing="2">
-                                        <TextBlock Text="&#x1F4B0;" FontSize="14" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="Total" FontSize="10" FontWeight="SemiBold"
-                                                   Foreground="#9C8EBF" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="{Binding CartTotal, StringFormat='{}${0:F2}'}"
-                                                   FontSize="18" FontWeight="Bold" Foreground="#7B1FA2"
-                                                   HorizontalAlignment="Center"/>
-                                    </StackPanel>
-                                </Border>
+                        <StackPanel Spacing="4" IsVisible="{Binding IsCashPayment}">
+                            <TextBlock Text="Efectivo recibido (opcional)" Classes="field-label"/>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <TextBox Text="{Binding CashReceivedInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         PlaceholderText="Vacío = pago exacto"/>
+                                <Button Grid.Column="1" Content="Pago exacto" Classes="secondary"
+                                        Command="{Binding SetExactCashCommand}"/>
                             </Grid>
-
-                            <Border Classes="separator"/>
-
-                            <!-- Metodo de pago -->
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="MÉTODO DE PAGO" FontSize="10" FontWeight="SemiBold"
-                                           Foreground="#9C8EBF"/>
-                                <ComboBox ItemsSource="{Binding PaymentMethods}"
-                                          SelectedItem="{Binding SelectedPaymentMethod}"/>
+                            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasChange}">
+                                <TextBlock Text="Vuelto:" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding ChangeLabel}" FontSize="12.5" FontWeight="Bold"
+                                           Foreground="{DynamicResource SuccessBrush}"/>
                             </StackPanel>
+                        </StackPanel>
 
-                            <!-- IVA -->
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="IVA (%)" FontSize="10" FontWeight="SemiBold"
-                                           Foreground="#9C8EBF"/>
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <TextBox Width="72" Height="30" FontSize="12"
-                                             Text="{Binding IvaRateInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             TextAlignment="Center"
-                                             ToolTip.Tip="Tasa de IVA a sumar al subtotal. 0 = venta sin IVA"/>
-                                    <TextBlock Grid.Column="1"
-                                               Text="0 = venta sin IVA"
-                                               FontSize="10"
-                                               Foreground="#9C8EBF"
-                                               VerticalAlignment="Center"
-                                               Margin="8,0,0,0"/>
+                        <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="8">
+                            <TextBlock Grid.Column="0" Text="IVA %" Classes="field-label" VerticalAlignment="Center"/>
+                            <TextBox Grid.Column="1" Height="30" FontSize="12"
+                                     Text="{Binding IvaRateInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     TextAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="Descuento" Classes="field-label" VerticalAlignment="Center"/>
+                            <TextBox Grid.Column="3" Height="30" FontSize="12"
+                                     Text="{Binding DiscountInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     PlaceholderText="0.00" TextAlignment="Center"/>
+                        </Grid>
+
+                        <Border Background="{DynamicResource PrimaryHoverBrush}" CornerRadius="6" Padding="10,8"
+                                IsVisible="{Binding HasPromotionSummary}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Promociones aplicadas" Classes="kpi-label"/>
+                                <TextBlock Text="{Binding PromotionSummary}" FontSize="11"
+                                           Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource PrimaryHoverBrush}" CornerRadius="6" Padding="10,8">
+                            <StackPanel Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Subtotal" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding CartGrossSubtotal, StringFormat='{}${0:F2}'}"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryDarkBrush}"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasDiscount}">
+                                    <TextBlock Text="Descuento" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding DiscountLabel}" FontSize="11"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{Binding IvaRateLabel}" FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding IvaAmount, StringFormat='{}${0:F2}'}"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryDarkBrush}"/>
+                                </Grid>
+                                <Border Classes="separator"/>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="TOTAL" FontSize="12" FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryDarkBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding CartTotal, StringFormat='{}${0:F2}'}"
+                                               FontSize="16" FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryMediumBrush}"/>
                                 </Grid>
                             </StackPanel>
+                        </Border>
 
-                            <!-- Desglose -->
-                            <Border Background="#F5F0FA" CornerRadius="8" Padding="10,8">
-                                <StackPanel Spacing="4">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="Subtotal" FontSize="11" Foreground="#6C3483"/>
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding CartSubtotal, StringFormat='{}${0:F2}'}"
-                                                   FontSize="11" FontWeight="SemiBold"
-                                                   Foreground="#4A148C"/>
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="{Binding IvaRateLabel}"
-                                                   FontSize="11" Foreground="#6C3483"/>
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding IvaAmount, StringFormat='{}${0:F2}'}"
-                                                   FontSize="11" FontWeight="SemiBold"
-                                                   Foreground="#4A148C"/>
-                                    </Grid>
-                                    <Border Classes="separator"/>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="TOTAL" FontSize="12" FontWeight="Bold"
-                                                   Foreground="#4A148C"/>
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding CartTotal, StringFormat='{}${0:F2}'}"
-                                                   FontSize="16" FontWeight="Bold"
-                                                   Foreground="#7B1FA2"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
+                        <Button Classes="checkout" Height="46" HorizontalAlignment="Stretch"
+                                IsEnabled="{Binding CanCheckout}" Command="{Binding CheckoutCommand}">
+                            <TextBlock Text="{Binding CheckoutLabel}" FontSize="14" FontWeight="Bold"
+                                       Foreground="White" VerticalAlignment="Center"/>
+                        </Button>
 
-                            <!-- Cobrar -->
-                            <Border BoxShadow="0 4 12 0 #554A148C" CornerRadius="10">
-                                <Button Classes="checkout"
-                                        Height="50"
-                                        HorizontalAlignment="Stretch"
-                                        IsEnabled="{Binding CanCheckout}"
-                                        Command="{Binding CheckoutCommand}">
-                                    <StackPanel Orientation="Horizontal"
-                                                HorizontalAlignment="Center"
-                                                Spacing="8">
-                                        <TextBlock Text="&#x1F4B3;" FontSize="16" VerticalAlignment="Center"/>
-                                        <TextBlock Text="{Binding CheckoutLabel}"
-                                                   FontSize="15" FontWeight="Bold" Foreground="White"
-                                                   VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                            </Border>
-
-                            <!-- Vaciar carrito -->
-                            <Button Classes="danger-outline"
-                                    Height="42"
-                                    HorizontalAlignment="Stretch"
-                                    IsEnabled="{Binding HasCartItems}"
-                                    Command="{Binding ClearCartCommand}">
-                                <StackPanel Orientation="Horizontal"
-                                            HorizontalAlignment="Center"
-                                            Spacing="8">
-                                    <TextBlock Text="&#x1F5D1;" FontSize="14" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Vaciar Carrito" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                        </StackPanel>
-                    </ScrollViewer>
-                </Border>
-            </Grid>
-
+                        <Button Classes="danger-outline" Height="38" HorizontalAlignment="Stretch"
+                                IsEnabled="{Binding HasCartItems}" Command="{Binding ClearCartCommand}">
+                            <TextBlock Text="Vaciar carrito" VerticalAlignment="Center"/>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
         </Grid>
-    </Border>
+    </Grid>
 </UserControl>

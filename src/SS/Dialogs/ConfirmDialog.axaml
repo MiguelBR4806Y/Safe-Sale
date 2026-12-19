@@ -3,47 +3,26 @@
         x:Class="SS.Dialogs.ConfirmDialog"
         Title="Confirmar"
         Icon="/Assets/SS-ico.png"
-        Width="380" Height="200"
+        Width="390" Height="210"
         WindowStartupLocation="CenterOwner"
         CanResize="False"
-        Background="#FAF3F7">
+        Background="{DynamicResource BackgroundAppBrush}">
 
-    <Border CornerRadius="12"
-            Background="#FFFFFF"
-            Margin="16"
-            Padding="24"
-            BorderBrush="#E8DAEF"
-            BorderThickness="1">
-        <StackPanel Spacing="16">
+    <Border Classes="card" Margin="14" Padding="20">
+        <StackPanel Spacing="14">
             <TextBlock Name="MessageText"
-                       FontSize="14"
+                       FontSize="13.5"
                        FontWeight="SemiBold"
-                       Foreground="#4A148C"
+                       Foreground="{DynamicResource PrimaryDarkBrush}"
                        TextWrapping="Wrap"
                        HorizontalAlignment="Center"
                        TextAlignment="Center"/>
 
-            <StackPanel Orientation="Horizontal"
-                        HorizontalAlignment="Center"
-                        Spacing="12">
-                <Button Name="CancelButton"
-                        Content="Cancelar"
-                        Background="#EF5350"
-                        Foreground="White"
-                        FontSize="13"
-                        FontWeight="SemiBold"
-                        Padding="20,10"
-                        CornerRadius="8"
-                        Cursor="Hand"/>
-                <Button Name="ConfirmButton"
-                        Content="Confirmar"
-                        Background="#4A148C"
-                        Foreground="White"
-                        FontSize="13"
-                        FontWeight="SemiBold"
-                        Padding="20,10"
-                        CornerRadius="8"
-                        Cursor="Hand"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+                <Button Name="CancelButton" Content="Cancelar" Classes="secondary"
+                        FontSize="13" Padding="18,8"/>
+                <Button Name="ConfirmButton" Content="Confirmar" Classes="primary"
+                        FontSize="13" Padding="18,8"/>
             </StackPanel>
         </StackPanel>
     </Border>

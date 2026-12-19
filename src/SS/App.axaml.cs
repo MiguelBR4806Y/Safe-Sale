@@ -30,6 +30,8 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        ThemeService.Initialize();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             _desktop = desktop;
@@ -45,12 +47,17 @@ public partial class App : Application
 
     private void StartDatabaseAndShowApp()
     {
+        var dark = ThemeService.IsDark;
+        var foreground = new SolidColorBrush(Color.Parse(dark ? "#F1F5F9" : "#0F172A"));
+        var muted = new SolidColorBrush(Color.Parse(dark ? "#94A3B8" : "#475569"));
+        var splashBackground = new SolidColorBrush(Color.Parse(dark ? "#111827" : "#FFFFFF"));
+
         var status = new TextBlock
         {
             Text = "Iniciando base de datos local...",
             FontSize = 15,
             FontWeight = FontWeight.SemiBold,
-            Foreground = new SolidColorBrush(Color.Parse("#4A148C")),
+            Foreground = foreground,
             HorizontalAlignment = HorizontalAlignment.Center
         };
 
@@ -58,7 +65,7 @@ public partial class App : Application
         {
             Text = "La primera vez puede tardar unos segundos.",
             FontSize = 12,
-            Foreground = new SolidColorBrush(Color.Parse("#6C3483")),
+            Foreground = muted,
             HorizontalAlignment = HorizontalAlignment.Center
         };
 
@@ -80,6 +87,7 @@ public partial class App : Application
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
             Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://SafeSale/Assets/SS-ico.png"))),
+            Background = splashBackground,
             Content = stack
         };
 
@@ -140,12 +148,17 @@ public partial class App : Application
     {
         if (_desktop == null) return;
 
+        var dark = ThemeService.IsDark;
+        var foreground = new SolidColorBrush(Color.Parse(dark ? "#F1F5F9" : "#0F172A"));
+        var muted = new SolidColorBrush(Color.Parse(dark ? "#94A3B8" : "#475569"));
+        var background = new SolidColorBrush(Color.Parse(dark ? "#111827" : "#FFFFFF"));
+
         var messageBlock = new TextBlock
         {
             Text = error.Message,
             TextWrapping = TextWrapping.Wrap,
             MaxWidth = 640,
-            Foreground = new SolidColorBrush(Color.Parse("#4A148C"))
+            Foreground = foreground
         };
 
         var titleBlock = new TextBlock
@@ -153,7 +166,7 @@ public partial class App : Application
             Text = "No se pudo iniciar la base de datos local",
             FontSize = 20,
             FontWeight = FontWeight.Bold,
-            Foreground = new SolidColorBrush(Color.Parse("#4A148C")),
+            Foreground = foreground,
             TextWrapping = TextWrapping.Wrap
         };
 
@@ -162,7 +175,7 @@ public partial class App : Application
             Text = "El motor MySQL local se inicia y configura solo. Si el problema persiste, " +
                    "revisá el log o reinstalá la aplicación.",
             FontSize = 12,
-            Foreground = new SolidColorBrush(Color.Parse("#6C3483")),
+            Foreground = muted,
             TextWrapping = TextWrapping.Wrap,
             MaxWidth = 640
         };
@@ -193,6 +206,7 @@ public partial class App : Application
             Height = 380,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
             Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://SafeSale/Assets/SS-ico.png"))),
+            Background = background,
             Content = new ScrollViewer { Content = panel }
         };
 

@@ -421,38 +421,38 @@ namespace SS.Services
 <html lang=""es""><head><meta charset=""UTF-8""><meta name=""viewport"" content=""width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no""><title>Safe Sale - Escaner</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#1a1a2e;color:#e0e0e0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px}
-h1{color:#CE93D8;margin:10px 0 5px;font-size:1.3em}
+body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#0F172A;color:#E2E8F0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px}
+h1{color:#93C5FD;margin:10px 0 5px;font-size:1.3em}
 .qr-wrap{margin:8px 0}
-.qr-wrap img{width:140px;height:140px;border:2px solid #4A148C;border-radius:8px;background:#fff}
+.qr-wrap img{width:140px;height:140px;border:2px solid #2563EB;border-radius:8px;background:#fff}
 .tabs{display:flex;gap:4px;margin:10px 0;width:100%;max-width:400px}
-.tab{flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;font-size:1em;font-weight:600;background:#2a2a3e;color:#999;transition:.2s}
-.tab.active{background:#4A148C;color:#fff}
+.tab{flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;font-size:1em;font-weight:600;background:#1E293B;color:#94A3B8;transition:.2s}
+.tab.active{background:#2563EB;color:#fff}
 .tab-content{width:100%;max-width:400px;display:none}
 .tab-content.active{display:block}
-.camera-btn{width:100%;padding:14px;border:none;border-radius:8px;background:#4A148C;color:#fff;font-size:1.1em;cursor:pointer;margin:8px 0;font-weight:600}
-.camera-btn:active{background:#6A1B9A}
+.camera-btn{width:100%;padding:14px;border:none;border-radius:8px;background:#2563EB;color:#fff;font-size:1.1em;cursor:pointer;margin:8px 0;font-weight:600}
+.camera-btn:active{background:#1D4ED8}
 .form-group{margin:8px 0}
-.form-group label{display:block;color:#CE93D8;font-size:.85em;margin-bottom:3px}
-.form-group input{width:100%;padding:10px;border:1px solid #3a3a5e;border-radius:8px;background:#16213e;color:#fff;font-size:1em}
-.form-group input::placeholder{color:#666}
-.send-btn{width:100%;padding:12px;border:none;border-radius:8px;background:#1B5E20;color:#fff;font-size:1em;cursor:pointer;margin:8px 0;font-weight:600}
-.save-btn{width:100%;padding:12px;border:none;border-radius:8px;background:#E65100;color:#fff;font-size:1em;cursor:pointer;margin:8px 0;font-weight:600}
+.form-group label{display:block;color:#93C5FD;font-size:.85em;margin-bottom:3px}
+.form-group input{width:100%;padding:10px;border:1px solid #334155;border-radius:8px;background:#1E293B;color:#fff;font-size:1em}
+.form-group input::placeholder{color:#94A3B8}
+.send-btn{width:100%;padding:12px;border:none;border-radius:8px;background:#16A34A;color:#fff;font-size:1em;cursor:pointer;margin:8px 0;font-weight:600}
+.save-btn{width:100%;padding:12px;border:none;border-radius:8px;background:#D97706;color:#fff;font-size:1em;cursor:pointer;margin:8px 0;font-weight:600}
 .status{padding:6px;border-radius:6px;margin:6px 0;font-size:.85em;text-align:center;min-height:28px}
-.status.ok{background:#1B5E20;color:#A5D6A7}
-.status.dup{background:#4E342E;color:#BCAAA4}
-.status.warn{background:#E65100;color:#FFCC80}
-.status.info{background:#1a237e;color:#9FA8DA}
+.status.ok{background:#16A34A;color:#BBF7D0}
+.status.dup{background:#334155;color:#CBD5E1}
+.status.warn{background:#D97706;color:#FDE68A}
+.status.info{background:#1E3A8A;color:#BFDBFE}
 .finput{position:absolute;left:-9999px}
 canvas{display:none}
-.prod-item{display:flex;align-items:center;justify-content:space-between;padding:8px;margin:3px 0;background:#16213e;border-radius:6px;border:1px solid #2a2a4e}
+.prod-item{display:flex;align-items:center;justify-content:space-between;padding:8px;margin:3px 0;background:#1E293B;border-radius:6px;border:1px solid #334155}
 .prod-item .info{flex:1;min-width:0}
-.prod-item .name{color:#e0e0e0;font-size:.9em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prod-item .meta{color:#999;font-size:.75em}
-.prod-item .price{color:#CE93D8;font-size:.85em;font-weight:600;margin:0 8px}
-.prod-item .add-btn{padding:6px 10px;border:none;border-radius:5px;background:#1B5E20;color:#fff;font-size:.8em;cursor:pointer;font-weight:600;white-space:nowrap}
-.prod-item .add-btn:active{background:#2E7D32}
-.prod-item .add-btn.added{background:#4E342E;color:#BCAAA4}
+.prod-item .name{color:#E2E8F0;font-size:.9em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-item .meta{color:#94A3B8;font-size:.75em}
+.prod-item .price{color:#93C5FD;font-size:.85em;font-weight:600;margin:0 8px}
+.prod-item .add-btn{padding:6px 10px;border:none;border-radius:5px;background:#16A34A;color:#fff;font-size:.8em;cursor:pointer;font-weight:600;white-space:nowrap}
+.prod-item .add-btn:active{background:#15803D}
+.prod-item .add-btn.added{background:#334155;color:#CBD5E1}
 </style></head><body>
 <h1>Escáner Móvil</h1>
 <div class=""qr-wrap""><img id=""qrImg"" alt=""QR"" /></div>
@@ -464,10 +464,10 @@ canvas{display:none}
 <video id=""vid0"" autoplay playsinline muted style=""width:100%;border-radius:8px;display:none;max-height:260px;object-fit:cover""></video>
 <input type=""file"" accept=""image/*"" capture=""environment"" class=""finput"" id=""fi0"" onchange=""onFile(event,0)""/>
 <button class=""camera-btn"" id=""btn0"" onclick=""tapCam(0)"">Escanear en Vivo</button>
-<label id=""fb0"" for=""fi0"" style=""width:100%;padding:12px;border-radius:8px;background:#4A148C;color:#fff;font-size:1em;cursor:pointer;text-align:center;margin:4px 0;font-weight:600;display:block"">Tomar Foto del Código</label>
+<label id=""fb0"" for=""fi0"" style=""width:100%;padding:12px;border-radius:8px;background:#2563EB;color:#fff;font-size:1em;cursor:pointer;text-align:center;margin:4px 0;font-weight:600;display:block"">Tomar Foto del Código</label>
 <div class=""form-group""><label>Código</label><input type=""text"" id=""bar0"" placeholder=""Código de barras"" readonly/></div>
 <div class=""status"" id=""st0""></div>
-<div style=""margin-top:10px;border-top:1px solid #3a3a5e;padding-top:10px"">
+<div style=""margin-top:10px;border-top:1px solid #334155;padding-top:10px"">
 <div class=""form-group""><label>Buscar producto existente</label><input type=""text"" id=""searchProd"" placeholder=""Nombre o código..."" oninput=""searchProducts()""/></div>
 <div id=""prodList"" style=""max-height:200px;overflow-y:auto""></div>
 </div>
@@ -476,7 +476,7 @@ canvas{display:none}
 <video id=""vid1"" autoplay playsinline muted style=""width:100%;border-radius:8px;display:none;max-height:260px;object-fit:cover""></video>
 <input type=""file"" accept=""image/*"" capture=""environment"" class=""finput"" id=""fi1"" onchange=""onFile(event,1)""/>
 <button class=""camera-btn"" id=""btn1"" onclick=""tapCam(1)"">Escanear en Vivo</button>
-<label id=""fb1"" for=""fi1"" style=""width:100%;padding:12px;border-radius:8px;background:#4A148C;color:#fff;font-size:1em;cursor:pointer;text-align:center;margin:4px 0;font-weight:600;display:block"">Tomar Foto del Código</label>
+<label id=""fb1"" for=""fi1"" style=""width:100%;padding:12px;border-radius:8px;background:#2563EB;color:#fff;font-size:1em;cursor:pointer;text-align:center;margin:4px 0;font-weight:600;display:block"">Tomar Foto del Código</label>
 <div class=""form-group""><label>Código</label><input type=""text"" id=""bar1"" placeholder=""Código de barras""/></div>
 <div class=""form-group""><label>Nombre</label><input type=""text"" id=""nameIn"" placeholder=""Ej: Leche entera""/></div>
 <div class=""form-group""><label>Precio</label><input type=""text"" id=""priceIn"" placeholder=""Ej: 10.98"" inputmode=""decimal"" autocomplete=""off""/></div>
@@ -697,7 +697,7 @@ fetch('/products',{method:'POST',body:JSON.stringify(q),headers:{'Content-Type':
 .then(function(r){return r.json();})
 .then(function(items){
 var el=document.getElementById('prodList');
-if(!items||items.length===0){el.innerHTML='<div style=""text-align:center;color:#666;padding:8px;font-size:.85em"">No se encontraron productos</div>';return;}
+if(!items||items.length===0){el.innerHTML='<div style=""text-align:center;color:#94A3B8;padding:8px;font-size:.85em"">No se encontraron productos</div>';return;}
 var h='';
 items.forEach(function(p){
 h+='<div class=""prod-item""><div class=""info""><div class=""name"">'+p.name+'</div><div class=""meta"">'+p.barcode+' | Stock: '+p.stock+'</div></div><div class=""price"">$'+p.price.toFixed(2)+'</div><button class=""add-btn"" onclick=""addToCart('+p.id+',this)"">Agregar</button></div>';

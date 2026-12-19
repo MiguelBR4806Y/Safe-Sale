@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SS.ViewModels"
+             xmlns:md="using:SS.Models"
+             x:Class="SS.Views.MovementsView"
+             x:DataType="vm:MovementsViewModel">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="12">
+        <Border Grid.Row="0" Classes="card">
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12">
+                <TextBlock Text="MOVIMIENTOS DE STOCK" Classes="page-title" VerticalAlignment="Center"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Products}"
+                          SelectedItem="{Binding SelectedProduct, Mode=TwoWay}"
+                          MinWidth="240">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="md:Product">
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="2" Content="Refrescar" Classes="secondary"
+                        Command="{Binding RefreshCommand}" HorizontalAlignment="Right"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Classes="card" Padding="10">
+            <Grid RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="130,2*,120,80,260" Margin="8,2,8,8">
+                    <TextBlock Text="FECHA" Classes="kpi-label"/>
+                    <TextBlock Grid.Column="1" Text="PRODUCTO" Classes="kpi-label"/>
+                    <TextBlock Grid.Column="2" Text="TIPO" Classes="kpi-label"/>
+                    <TextBlock Grid.Column="3" Text="CANTIDAD" Classes="kpi-label" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Column="4" Text="REFERENCIA" Classes="kpi-label"/>
+                </Grid>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Movements}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="md:StockMovement">
+                            <Grid ColumnDefinitions="130,2*,120,80,260" ColumnSpacing="6">
+                                <TextBlock Text="{Binding DateLabel}" Classes="caption" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding ProductName}" FontSize="12"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Kind}" FontSize="11.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryMediumBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Quantity}" FontSize="12"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="4" Text="{Binding Reference}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

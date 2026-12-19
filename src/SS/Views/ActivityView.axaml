@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SS.ViewModels"
+             xmlns:md="using:SS.Models"
+             x:Class="SS.Views.ActivityView"
+             x:DataType="vm:ActivityViewModel">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="12">
+        <Border Grid.Row="0" Classes="card">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Tipo de evento" Classes="field-label"/>
+                    <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind, Mode=TwoWay}"
+                              Width="210"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="Buscar" Classes="field-label"/>
+                    <TextBox Text="{Binding SearchText, Mode=TwoWay}" Width="240"
+                             PlaceholderText="Detalle, entidad..."/>
+                </StackPanel>
+                <Button Grid.Column="2" Content="Buscar" Classes="primary"
+                        Command="{Binding RefreshCommand}" VerticalAlignment="Bottom"
+                        HorizontalAlignment="Left"/>
+                <TextBlock Grid.Column="3" Text="{Binding CountLabel}" Classes="caption"
+                           VerticalAlignment="Center"/>
+                <Button Grid.Column="4" Content="Exportar CSV" Classes="secondary"
+                        Command="{Binding ExportCommand}" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Classes="card" Padding="10">
+            <Grid RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="130,110,150,*" Margin="8,2,8,8">
+                    <TextBlock Text="FECHA" Classes="kpi-label"/>
+                    <TextBlock Grid.Column="1" Text="USUARIO" Classes="kpi-label"/>
+                    <TextBlock Grid.Column="2" Text="EVENTO" Classes="kpi-label"/>
+                    <TextBlock Grid.Column="3" Text="DETALLE" Classes="kpi-label"/>
+                </Grid>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Events}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="md:AuditEvent">
+                            <Grid ColumnDefinitions="130,110,150,*" ColumnSpacing="6">
+                                <TextBlock Text="{Binding DateLabel}" Classes="caption" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding UserName}" FontSize="11.5"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding KindLabel}" FontSize="11"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource PrimaryMediumBrush}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Detail}" FontSize="11.5"
+                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

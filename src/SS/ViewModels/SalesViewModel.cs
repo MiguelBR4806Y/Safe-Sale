@@ -6,7 +6,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia.Threading;
@@ -21,6 +20,8 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
     private readonly ProductRepository _productRepo;
     private readonly SaleRepository _saleRepo;
     private readonly CashSessionRepository _cashRepo;
+    private readonly ClientRepository _clientRepo;
+    private readonly PromotionRepository _promotionRepo;
     private readonly User _currentUser;
     private readonly ICameraService _cameraService;
     private readonly IBarcodeScannerService _barcodeScanner;
@@ -28,6 +29,8 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
     private string _lastScannedCode = "";
     private DateTime _lastScanTime = DateTime.MinValue;
     private CashSession? _openCashSession;
+    private string? _pendingIdempotencyKey;
+    private int _lastSaleId;
 
     [ObservableProperty]
     private ObservableCollection<CartItem> _cartItems = new();
@@ -39,7 +42,13 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
     private decimal _cartSubtotal;
 
     [ObservableProperty]
-    private string _ivaRateInput = "21";
+    private decimal _cartGrossSubtotal;
+
+    [ObservableProperty]
+    private decimal _cartDiscount;
+
+    [ObservableProperty]
+    private string _ivaRateInput = "0";
 
     [ObservableProperty]
     private int _cartCount;
@@ -51,7 +60,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
     private string _statusMessage = "";
 
     [ObservableProperty]
-    private string _statusColor = "#4A148C";
+    private string _statusColor = "#2563EB";
 
     [ObservableProperty]
     private string _searchText = "";
@@ -72,25 +81,57 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
     private string _scanFeedback = "";
 
     [ObservableProperty]
-    private string _scanFeedbackColor = "#4A148C";
+    private string _scanFeedbackColor = "#2563EB";
 
     [ObservableProperty]
     private string _selectedPaymentMethod = "Efectivo";
 
-    public string[] PaymentMethods { get; } = new[] { "Efectivo", "Tarjeta", "Transferencia" };
+    [ObservableProperty]
+    private ObservableCollection<Client> _clients = new();
+
+    [ObservableProperty]
+    private Client? _selectedClient;
+
+    [ObservableProperty]
+    private ObservableCollection<Promotion> _activePromotions = new();
+
+    [ObservableProperty]
+    private string _discountInput = "0";
+
+    [ObservableProperty]
+    private string _cashReceivedInput = "";
+
+    [ObservableProperty]
+    private string _promotionSummary = "";
+
+    [ObservableProperty]
+    private decimal _changeAmount;
+
+    public string[] PaymentMethods { get; } = new[] { "Efectivo", "Tarjeta", "Transferencia", "Crédito" };
 
     public bool HasCartItems => CartItems.Count > 0;
     public bool IsCartEmpty => CartItems.Count == 0;
     public bool HasOpenCashSession => _openCashSession != null;
     public bool IsCashClosed => _openCashSession == null;
     public bool CanCheckout => HasCartItems && HasOpenCashSession;
+    public bool IsCashPayment => SelectedPaymentMethod == "Efectivo";
+    public bool IsCreditPayment => SelectedPaymentMethod == "Crédito";
+    public bool HasDiscount => CartDiscount > 0;
+    public bool HasPromotionSummary => !string.IsNullOrWhiteSpace(PromotionSummary);
+    public bool HasChange => ChangeAmount > 0;
     public string CashSessionStatus => _openCashSession == null
-        ? "No hay caja abierta. Abrí una caja para poder cobrar."
+        ? "No hay caja abierta. Abra una caja para poder cobrar."
         : $"Caja abierta desde {_openCashSession.OpenedAtLabel} · Efectivo esperado: {_openCashSession.ExpectedCashLabel}";
     public string CartCountLabel => $"{CartCount} items";
     public string CheckoutLabel => $"COBRAR  ${CartTotal:F2}";
+    public string DiscountLabel => $"-${CartDiscount:F2}";
+    public string ChangeLabel => $"${ChangeAmount:F2}";
+    public string CreditAvailableLabel => SelectedClient == null
+        ? "Seleccione un cliente para venta al crédito"
+        : $"Crédito disponible: {SelectedClient.CreditAvailableLabel}";
+    public int LastSaleId => _lastSaleId;
     public decimal IvaRate => TryParseIvaRate(out var rate, out _) ? rate : 0m;
-    public decimal IvaAmount => Math.Round(CartSubtotal * IvaRate / 100m, 2);
+    public decimal IvaAmount => CartTotal - CartSubtotal;
     public string IvaRateLabel => $"IVA {IvaRate:0.##}%";
 
     [ObservableProperty]
@@ -127,6 +168,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
     public ICommand ClearCartCommand { get; }
     public ICommand ToggleCameraCommand { get; }
     public ICommand ToggleMobileScannerCommand { get; }
+    public ICommand SetExactCashCommand { get; }
 
     public SalesViewModel(string connectionString, User currentUser, MobileScannerService mobileScanner)
     {
@@ -134,6 +176,8 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
         _productRepo = new ProductRepository(connectionString);
         _saleRepo = new SaleRepository(connectionString);
         _cashRepo = new CashSessionRepository(connectionString);
+        _clientRepo = new ClientRepository(connectionString);
+        _promotionRepo = new PromotionRepository(connectionString);
         _cameraService = new CameraService();
         _barcodeScanner = new BarcodeScannerService();
         _mobileScanner = mobileScanner;
@@ -152,27 +196,39 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
         ClearCartCommand = new RelayCommand(OnClearCart);
         ToggleCameraCommand = new RelayCommand(OnToggleCamera);
         ToggleMobileScannerCommand = new RelayCommand(OnToggleMobileScanner);
+        SetExactCashCommand = new RelayCommand(() =>
+            CashReceivedInput = CartTotal.ToString("0.00", CultureInfo.InvariantCulture));
     }
 
     public void LoadData()
     {
-        ProductSuggestions = _productRepo.GetAll()
+        var products = _productRepo.GetAll();
+
+        ProductSuggestions = products
             .Select(p => p.Name)
             .Where(n => !string.IsNullOrWhiteSpace(n))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        BarcodeSuggestions = _productRepo.GetAll()
+        BarcodeSuggestions = products
             .Where(p => !string.IsNullOrWhiteSpace(p.Barcode))
             .OrderBy(p => p.Barcode, StringComparer.Ordinal)
             .Select(p => $"{p.Barcode} — {p.Name}")
             .ToList();
 
+        var selectedClientId = SelectedClient?.Id;
+        Clients = _clientRepo.GetAll();
+        if (selectedClientId.HasValue)
+            SelectedClient = Clients.FirstOrDefault(c => c.Id == selectedClientId.Value);
+
+        ActivePromotions = _promotionRepo.GetActiveForSales();
+
         var lastSale = _saleRepo.GetAll().FirstOrDefault();
         LastSaleSummary = lastSale == null ? "Sin ventas aún" : $"Venta #{lastSale.Id} · ${lastSale.Total:F2}";
 
         RefreshCashSession();
+        UpdateCartTotals();
     }
 
     public void RefreshCashSession()
@@ -245,13 +301,13 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
                     if (product != null)
                     {
                         AddProductToCart(product);
-                        ScanFeedback = $"\u2713 {product.Name} agregado";
-                        ScanFeedbackColor = "#4CAF50";
+                        ScanFeedback = $"{product.Name} agregado";
+                        ScanFeedbackColor = "#16A34A";
                     }
                     else
                     {
-                        ScanFeedback = $"C\u00f3digo no encontrado: {code}";
-                        ScanFeedbackColor = "#EF5350";
+                        ScanFeedback = $"Código no encontrado: {code}";
+                        ScanFeedbackColor = "#DC2626";
                     }
                 });
             }
@@ -331,7 +387,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
                     if (!IsCameraActive)
                     {
                         ScanFeedback = "No se pudo acceder a la cámara";
-                        ScanFeedbackColor = "#EF5350";
+                        ScanFeedbackColor = "#DC2626";
                     }
                 });
             });
@@ -343,7 +399,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
         var raw = BarcodeInput?.Trim() ?? "";
         if (raw.Length == 0)
         {
-            SetFeedback("Ingrese un código de barras", "#FF9800");
+            SetFeedback("Ingrese un código de barras", "#D97706");
             return;
         }
 
@@ -360,7 +416,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
 
         if (product == null)
         {
-            SetFeedback($"Producto no encontrado: {code}", "#EF5350");
+            SetFeedback($"Producto no encontrado: {code}", "#DC2626");
             return;
         }
 
@@ -373,7 +429,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
         var text = SearchText?.Trim() ?? "";
         if (text.Length == 0)
         {
-            SetFeedback("Ingrese el nombre de un producto", "#FF9800");
+            SetFeedback("Ingrese el nombre de un producto", "#D97706");
             return;
         }
 
@@ -383,7 +439,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
 
         if (product == null)
         {
-            SetFeedback($"Producto no encontrado: {text}", "#EF5350");
+            SetFeedback($"Producto no encontrado: {text}", "#DC2626");
             return;
         }
 
@@ -391,7 +447,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
         SearchText = "";
     }
 
-    public void SetFeedback(string message, string color = "#4A148C")
+    public void SetFeedback(string message, string color = "#2563EB")
     {
         StatusMessage = message;
         StatusColor = color;
@@ -401,7 +457,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
     {
         if (product.Stock <= 0)
         {
-            SetFeedback($"Sin stock disponible: {product.Name}", "#EF5350");
+            SetFeedback($"Sin stock disponible: {product.Name}", "#DC2626");
             return;
         }
 
@@ -410,7 +466,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
         {
             if (existing.Quantity >= existing.Product.Stock)
             {
-                SetFeedback($"Stock máximo de {product.Name} (disponible: {product.Stock})", "#EF5350");
+                SetFeedback($"Stock máximo de {product.Name} (disponible: {product.Stock})", "#DC2626");
                 return;
             }
             existing.Quantity += 1;
@@ -419,14 +475,16 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
         {
             CartItems.Add(new CartItem { Product = product, Quantity = 1 });
         }
+        _pendingIdempotencyKey = null;
         UpdateCartTotals();
-        SetFeedback($"{product.Name} agregado al carrito", "#4CAF50");
+        SetFeedback($"{product.Name} agregado al carrito", "#16A34A");
     }
 
     private void OnRemoveFromCart(CartItem? item)
     {
         if (item == null) return;
         CartItems.Remove(item);
+        _pendingIdempotencyKey = null;
         UpdateCartTotals();
     }
 
@@ -435,10 +493,11 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
         if (item == null) return;
         if (item.Quantity >= item.Product.Stock)
         {
-            SetFeedback($"Stock máximo de {item.ProductName} (disponible: {item.Product.Stock})", "#EF5350");
+            SetFeedback($"Stock máximo de {item.ProductName} (disponible: {item.Product.Stock})", "#DC2626");
             return;
         }
         item.Quantity++;
+        _pendingIdempotencyKey = null;
         UpdateCartTotals();
     }
 
@@ -448,6 +507,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
         if (item.Quantity > 1)
         {
             item.Quantity--;
+            _pendingIdempotencyKey = null;
             UpdateCartTotals();
         }
     }
@@ -458,21 +518,55 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
 
         if (!HasOpenCashSession)
         {
-            SetFeedback("Abrí una caja antes de cobrar.", "#FF9800");
+            SetFeedback("Abra una caja antes de cobrar.", "#D97706");
             return;
         }
 
         var sinStock = CartItems.FirstOrDefault(ci => ci.Product.Stock < ci.Quantity);
         if (sinStock != null)
         {
-            SetFeedback($"Sin stock suficiente: {sinStock.Product.Name} (disponible: {sinStock.Product.Stock})", "#EF5350");
+            SetFeedback($"Sin stock suficiente: {sinStock.Product.Name} (disponible: {sinStock.Product.Stock})", "#DC2626");
             return;
         }
 
         if (!TryParseIvaRate(out _, out var ivaError))
         {
-            SetFeedback(ivaError!, "#EF5350");
+            SetFeedback(ivaError!, "#DC2626");
             return;
+        }
+
+        if (!TryParseManualDiscount(out _, out var discountError))
+        {
+            SetFeedback(discountError!, "#DC2626");
+            return;
+        }
+
+        if (IsCreditPayment)
+        {
+            if (SelectedClient == null)
+            {
+                SetFeedback("Seleccione un cliente para vender al crédito.", "#D97706");
+                return;
+            }
+            if (SelectedClient.CreditAvailable < CartTotal)
+            {
+                SetFeedback($"Crédito insuficiente para {SelectedClient.Name}. Disponible: {SelectedClient.CreditAvailableLabel}", "#DC2626");
+                return;
+            }
+        }
+
+        if (IsCashPayment && !string.IsNullOrWhiteSpace(CashReceivedInput))
+        {
+            if (!InputValidator.TryParseMoney(CashReceivedInput, out var received, out var moneyError))
+            {
+                SetFeedback(moneyError, "#DC2626");
+                return;
+            }
+            if (received < CartTotal)
+            {
+                SetFeedback($"El efectivo recibido (${received:F2}) no alcanza para cubrir el total (${CartTotal:F2}).", "#DC2626");
+                return;
+            }
         }
 
         CheckoutRequested?.Invoke();
@@ -491,30 +585,66 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
             var session = _cashRepo.GetOpenSession(_currentUser.Id);
             if (session == null)
             {
-                SetFeedback("Abrí una caja antes de cobrar.", "#FF9800");
+                SetFeedback("Abra una caja antes de cobrar.", "#D97706");
                 return;
             }
 
-            var total = CartTotal;
             if (!TryParseIvaRate(out var ivaRate, out var ivaError))
             {
-                SetFeedback(ivaError!, "#EF5350");
+                SetFeedback(ivaError!, "#DC2626");
                 return;
             }
 
-            int saleId = _saleRepo.RegisterSale(_currentUser.Id, session.Id, SelectedPaymentMethod, ivaRate, lines);
+            if (!TryParseManualDiscount(out var manualDiscount, out var discountError))
+            {
+                SetFeedback(discountError!, "#DC2626");
+                return;
+            }
+
+            decimal? cashReceived = null;
+            if (IsCashPayment && !string.IsNullOrWhiteSpace(CashReceivedInput))
+            {
+                if (!InputValidator.TryParseMoney(CashReceivedInput, out var received, out var moneyError))
+                {
+                    SetFeedback(moneyError, "#DC2626");
+                    return;
+                }
+                cashReceived = received;
+            }
+
+            _pendingIdempotencyKey ??= Guid.NewGuid().ToString("N");
+
+            var result = _saleRepo.RegisterSale(new SaleRepository.SaleRequest(
+                _currentUser.Id,
+                session.Id,
+                SelectedPaymentMethod,
+                ivaRate,
+                lines,
+                SelectedClient?.Id,
+                manualDiscount,
+                cashReceived,
+                _pendingIdempotencyKey));
+
+            _pendingIdempotencyKey = null;
+            _lastSaleId = result.SaleId;
+            OnPropertyChanged(nameof(LastSaleId));
 
             foreach (var ci in CartItems)
                 ci.Product.Stock -= ci.Quantity;
 
-            LastSaleSummary = $"Venta #{saleId} · ${total:F2}";
+            LastSaleSummary = $"Venta #{result.SaleId} · ${result.Total:F2}";
             ClearCart();
+            LoadData();
             RefreshCashSession();
-            SetFeedback($"Venta #{saleId} completada - Total: ${total:F2}", "#4CAF50");
+
+            var message = $"Venta #{result.SaleId} completada - Total: ${result.Total:F2}";
+            if (result.Change > 0)
+                message += $" · Vuelto: ${result.Change:F2}";
+            SetFeedback(message, "#16A34A");
         }
         catch (Exception ex)
         {
-            SetFeedback($"No se pudo cobrar: {ex.Message}", "#EF5350");
+            SetFeedback($"No se pudo cobrar: {ex.Message}", "#DC2626");
         }
     }
 
@@ -531,16 +661,50 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
     private void ClearCart()
     {
         CartItems.Clear();
+        _pendingIdempotencyKey = null;
         UpdateCartTotals();
         StatusMessage = "";
-        StatusColor = "#4A148C";
+        StatusColor = "#2563EB";
     }
 
     private void UpdateCartTotals()
     {
-        CartSubtotal = CartItems.Sum(ci => ci.Subtotal);
+        var lines = CartItems.Select(ci => new SaleLineInput
+        {
+            ProductId = ci.Product.Id,
+            Name = ci.Product.Name,
+            CategoryId = ci.Product.CategoryId,
+            Quantity = ci.Quantity,
+            UnitPrice = ci.Price,
+            Cost = ci.Product.Cost,
+            Stock = ci.Product.Stock
+        }).ToList();
+
+        var promos = ActivePromotions.Select(p => new PromotionRule
+        {
+            Id = p.Id,
+            Name = p.Name,
+            Kind = p.Kind,
+            Value = p.Value,
+            ProductId = p.ProductId,
+            CategoryId = p.CategoryId
+        }).ToList();
+
+        var manual = decimal.TryParse((DiscountInput ?? "").Trim().Replace(',', '.'),
+            NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var parsed) && parsed > 0
+            ? parsed : 0m;
+
+        var calc = SaleCalculator.Compute(lines, promos, manual, IvaRate);
+
+        CartGrossSubtotal = calc.GrossSubtotal;
+        CartDiscount = calc.Discount;
+        CartSubtotal = calc.Subtotal;
+        CartTotal = calc.Total;
         CartCount = CartItems.Sum(ci => ci.Quantity);
-        CartTotal = CartSubtotal + IvaAmount;
+        PromotionSummary = calc.PromotionSummary;
+
+        UpdateChangeAmount();
+
         OnPropertyChanged(nameof(HasCartItems));
         OnPropertyChanged(nameof(IsCartEmpty));
         OnPropertyChanged(nameof(CartCountLabel));
@@ -548,14 +712,61 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IvaAmount));
         OnPropertyChanged(nameof(IvaRate));
         OnPropertyChanged(nameof(IvaRateLabel));
+        OnPropertyChanged(nameof(HasDiscount));
+        OnPropertyChanged(nameof(DiscountLabel));
+        OnPropertyChanged(nameof(PromotionSummary));
+        OnPropertyChanged(nameof(HasPromotionSummary));
         OnPropertyChanged(nameof(CanCheckout));
+        OnPropertyChanged(nameof(IsCashPayment));
+        OnPropertyChanged(nameof(IsCreditPayment));
+        OnPropertyChanged(nameof(CreditAvailableLabel));
         if (CheckoutCommand is RelayCommand command)
             command.NotifyCanExecuteChanged();
+    }
+
+    private void UpdateChangeAmount()
+    {
+        var change = 0m;
+        if (IsCashPayment && !string.IsNullOrWhiteSpace(CashReceivedInput))
+        {
+            var raw = CashReceivedInput.Trim().Replace(',', '.');
+            if (decimal.TryParse(raw, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var received)
+                && received >= CartTotal)
+            {
+                change = received - CartTotal;
+            }
+        }
+        ChangeAmount = change;
+        OnPropertyChanged(nameof(ChangeAmount));
+        OnPropertyChanged(nameof(HasChange));
+        OnPropertyChanged(nameof(ChangeLabel));
     }
 
     partial void OnIvaRateInputChanged(string value)
     {
         UpdateCartTotals();
+    }
+
+    partial void OnDiscountInputChanged(string value)
+    {
+        UpdateCartTotals();
+    }
+
+    partial void OnCashReceivedInputChanged(string value)
+    {
+        UpdateChangeAmount();
+    }
+
+    partial void OnSelectedPaymentMethodChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsCashPayment));
+        OnPropertyChanged(nameof(IsCreditPayment));
+        UpdateCartTotals();
+    }
+
+    partial void OnSelectedClientChanged(Client? value)
+    {
+        OnPropertyChanged(nameof(CreditAvailableLabel));
     }
 
     private bool TryParseIvaRate(out decimal rate, out string? error)
@@ -571,7 +782,7 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
 
         if (!decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out rate))
         {
-            error = "La tasa de IVA debe ser un número (ej: 21 o 0).";
+            error = "La tasa de IVA debe ser un número (ej: 15 o 0).";
             return false;
         }
 
@@ -581,6 +792,28 @@ public partial class SalesViewModel : ViewModelBase, IDisposable
             return false;
         }
 
+        return true;
+    }
+
+    private bool TryParseManualDiscount(out decimal discount, out string? error)
+    {
+        error = null;
+        var raw = (DiscountInput ?? "").Trim().Replace(',', '.');
+        if (raw.Length == 0)
+        {
+            discount = 0m;
+            return true;
+        }
+        if (!decimal.TryParse(raw, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out discount))
+        {
+            error = "El descuento debe ser un número válido (ej: 10.00).";
+            return false;
+        }
+        if (discount < 0)
+        {
+            error = "El descuento no puede ser negativo.";
+            return false;
+        }
         return true;
     }
 

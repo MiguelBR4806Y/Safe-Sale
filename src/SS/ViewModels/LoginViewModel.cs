@@ -35,7 +35,7 @@ public partial class LoginViewModel : ViewModelBase
     private string _passwordChar = "*";
 
     [ObservableProperty]
-    private string _eyeIcon = "\U0001F441";
+    private string _eyeIcon = "Mostrar";
 
     [ObservableProperty]
     private string _updateMessage = "";
@@ -51,6 +51,8 @@ public partial class LoginViewModel : ViewModelBase
 
     public ICommand LoginCommand { get; }
     public ICommand TogglePasswordCommand { get; }
+    public ICommand ToggleThemeCommand { get; }
+    public string ThemeToggleLabel => ThemeService.IsDark ? "Modo claro" : "Modo oscuro";
 
     public event Action<User>? LoginSuccess;
 
@@ -59,6 +61,7 @@ public partial class LoginViewModel : ViewModelBase
         _userRepo = new UserRepository(connectionString);
         LoginCommand = new RelayCommand(OnLogin);
         TogglePasswordCommand = new RelayCommand(OnTogglePassword);
+        ToggleThemeCommand = new RelayCommand(OnToggleTheme);
 
         _ = CheckForUpdatesAsync();
     }
@@ -119,11 +122,17 @@ public partial class LoginViewModel : ViewModelBase
         }
     }
 
+    private void OnToggleTheme()
+    {
+        ThemeService.Toggle();
+        OnPropertyChanged(nameof(ThemeToggleLabel));
+    }
+
     private void OnTogglePassword()
     {
         IsPasswordVisible = !IsPasswordVisible;
         PasswordChar = IsPasswordVisible ? "" : "*";
-        EyeIcon = IsPasswordVisible ? "\U0001F441\U0001F441" : "\U0001F441";
+        EyeIcon = IsPasswordVisible ? "Ocultar" : "Mostrar";
     }
 
     private void OnLogin()
@@ -178,6 +187,6 @@ public partial class LoginViewModel : ViewModelBase
         IsLoading = false;
         IsPasswordVisible = false;
         PasswordChar = "*";
-        EyeIcon = "\U0001F441";
+        EyeIcon = "Mostrar";
     }
 }

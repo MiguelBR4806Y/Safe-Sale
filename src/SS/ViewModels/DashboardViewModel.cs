@@ -19,10 +19,16 @@ public partial class DashboardViewModel : ViewModelBase
     private decimal _monthIncome;
 
     [ObservableProperty]
+    private decimal _todayProfit;
+
+    [ObservableProperty]
     private int _activeProducts;
 
     [ObservableProperty]
     private int _todayCustomers;
+
+    [ObservableProperty]
+    private int _lowStockCount;
 
     [ObservableProperty]
     private ObservableCollection<Sale> _recentSales = new();
@@ -36,10 +42,14 @@ public partial class DashboardViewModel : ViewModelBase
 
     public void LoadData()
     {
+        var today = DateTime.Today;
+        var endOfDay = today.AddDays(1).AddSeconds(-1);
         TodaySales = _saleRepo.GetTodayTotal();
         MonthIncome = _saleRepo.GetMonthTotal();
+        TodayProfit = _saleRepo.GetProfitByDateRange(today, endOfDay);
         ActiveProducts = _productRepo.GetAll().Count;
         TodayCustomers = _saleRepo.GetSaleCount();
+        LowStockCount = _productRepo.GetLowStock().Count;
         RecentSales = _saleRepo.GetAll();
     }
 }

@@ -8,188 +8,148 @@
         x:DataType="vm:MainViewModel"
         Icon="/Assets/SS-ico.png"
         Title="Safe-Sale"
-        Width="1200" Height="700"
-        MinWidth="900" MinHeight="500"
+        Width="1280" Height="760"
+        MinWidth="960" MinHeight="620"
         WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="TextBlock.nav-section">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="LetterSpacing" Value="0.8"/>
+            <Setter Property="Margin" Value="14,12,0,4"/>
+        </Style>
+    </Window.Styles>
 
     <DockPanel>
         <!-- Sidebar -->
-        <Border DockPanel.Dock="Left"
-                Width="220"
-                Background="#4A148C">
-            <StackPanel Spacing="0">
-                <!-- Logo -->
-                <Border Background="#2E0A4D" Padding="10,10">
-                    <Image Source="/Assets/SS-general.jpg"
-                           Stretch="Uniform"
-                           Height="92"
-                           HorizontalAlignment="Center"/>
+        <Border DockPanel.Dock="Left" Width="230" Background="#0F172A">
+            <DockPanel>
+                <!-- Brand -->
+                <Border DockPanel.Dock="Top" Background="#0B1220" Padding="14,16">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="SAFE-SALE"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="White"
+                                   LetterSpacing="1"/>
+                        <TextBlock Text="Gestión de supermercado"
+                                   FontSize="10.5"
+                                   Foreground="#94A3B8"/>
+                    </StackPanel>
                 </Border>
 
-                <!-- Separador -->
-                <Border Height="1" Background="#5C2D91" Margin="15,0"/>
+                <!-- Bottom user block -->
+                <Border DockPanel.Dock="Bottom" Background="#0B1220" Padding="12,12">
+                    <StackPanel Spacing="8">
+                        <Border Background="#1E293B" CornerRadius="6" Padding="10,8">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{Binding CurrentUsername}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#E2E8F0"/>
+                                <TextBlock Text="{Binding CurrentRole}"
+                                           FontSize="10.5"
+                                           Foreground="#94A3B8"/>
+                            </StackPanel>
+                        </Border>
+                        <Button Command="{Binding ToggleThemeCommand}"
+                                Classes="nav"
+                                HorizontalContentAlignment="Center"
+                                Padding="8,7"
+                                FontSize="11.5"
+                                Content="{Binding ThemeToggleLabel}"/>
+                        <Button Command="{Binding LogoutCommand}"
+                                Classes="nav"
+                                HorizontalContentAlignment="Center"
+                                Padding="8,7"
+                                FontSize="11.5"
+                                Content="Cerrar Sesión"/>
+                        <TextBlock Text="{Binding AppVersionLabel}"
+                                   FontSize="10"
+                                   Foreground="#64748B"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
 
-                <!-- Navegación -->
-                <StackPanel Spacing="2" Margin="10,15">
-                    <Button Command="{Binding NavigateDashboardCommand}"
-                            Background="Transparent"
-                            Foreground="#E8DAEF"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Left"
-                            Padding="15,12"
-                            FontSize="14"
-                            Cursor="Hand">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="📊" FontSize="16" VerticalAlignment="Center"/>
-                            <TextBlock Text="Dashboard" VerticalAlignment="Center"/>
+                <!-- Navigation -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="1" Margin="8,6,8,10">
+                        <TextBlock Text="PRINCIPAL" Classes="nav-section"/>
+                        <Button Classes="nav" Command="{Binding NavigateDashboardCommand}" Content="Dashboard"/>
+                        <Button Classes="nav" Command="{Binding NavigateSalesCommand}" Content="Ventas"
+                                IsVisible="{Binding ShowSalesModule}"/>
+                        <Button Classes="nav" Command="{Binding NavigateCashCommand}" Content="Caja"
+                                IsVisible="{Binding ShowSalesModule}"/>
+                        <Button Classes="nav" Command="{Binding NavigateRecordsCommand}" Content="Registros"
+                                IsVisible="{Binding ShowSalesModule}"/>
+
+                        <StackPanel IsVisible="{Binding ShowSalesModule}">
+                            <TextBlock Text="CATÁLOGO" Classes="nav-section"/>
+                            <Button Classes="nav" Command="{Binding NavigateInventoryCommand}" Content="Inventario"/>
+                            <Button Classes="nav" Command="{Binding NavigateMovementsCommand}" Content="Movimientos"/>
+                            <Button Classes="nav" Command="{Binding NavigateClientsCommand}" Content="Clientes"/>
+                            <Button Classes="nav" Command="{Binding NavigatePromotionsCommand}" Content="Promociones"
+                                    IsVisible="{Binding ShowAdminOnly}"/>
+                            <Button Classes="nav" Command="{Binding NavigateLabelsCommand}" Content="Etiquetas"
+                                    IsVisible="{Binding ShowAdminOnly}"/>
                         </StackPanel>
-                    </Button>
 
-                    <Button Command="{Binding NavigateInventoryCommand}"
-                            Background="Transparent"
-                            Foreground="#E8DAEF"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Left"
-                            Padding="15,12"
-                            FontSize="14"
-                            Cursor="Hand">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="📦" FontSize="16" VerticalAlignment="Center"/>
-                            <TextBlock Text="Inventario" VerticalAlignment="Center"/>
+                        <StackPanel IsVisible="{Binding ShowAccountingModule}">
+                            <TextBlock Text="FINANZAS" Classes="nav-section"/>
+                            <Button Classes="nav" Command="{Binding NavigatePurchasesCommand}" Content="Compras"/>
+                            <Button Classes="nav" Command="{Binding NavigateSuppliersCommand}" Content="Proveedores"/>
+                            <Button Classes="nav" Command="{Binding NavigateExpensesCommand}" Content="Gastos"/>
+                            <Button Classes="nav" Command="{Binding NavigateImportCommand}" Content="Importar / Recepción"/>
+                            <Button Classes="nav" Command="{Binding NavigateAccountingCommand}" Content="Contabilidad"/>
+                            <Button Classes="nav" Command="{Binding NavigateAiCommand}" Content="Asistente IA"/>
                         </StackPanel>
-                    </Button>
 
-                    <Button Command="{Binding NavigateSalesCommand}"
-                            Background="Transparent"
-                            Foreground="#E8DAEF"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Left"
-                            Padding="15,12"
-                            FontSize="14"
-                            Cursor="Hand">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="🛒" FontSize="16" VerticalAlignment="Center"/>
-                            <TextBlock Text="Ventas" VerticalAlignment="Center"/>
+                        <StackPanel IsVisible="{Binding ShowHrModule}">
+                            <TextBlock Text="PERSONAL" Classes="nav-section"/>
+                            <Button Classes="nav" Command="{Binding NavigateEmployeesCommand}" Content="Empleados y Nómina"/>
                         </StackPanel>
-                    </Button>
 
-                    <Button Command="{Binding NavigateCashCommand}"
-                            Background="Transparent"
-                            Foreground="#E8DAEF"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Left"
-                            Padding="15,12"
-                            FontSize="14"
-                            Cursor="Hand">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="💰" FontSize="16" VerticalAlignment="Center"/>
-                            <TextBlock Text="Caja" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-
-                    <Button Command="{Binding NavigateRecordsCommand}"
-                            Background="Transparent"
-                            Foreground="#E8DAEF"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Left"
-                            Padding="15,12"
-                            FontSize="14"
-                            Cursor="Hand">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="📋" FontSize="16" VerticalAlignment="Center"/>
-                            <TextBlock Text="Registros" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-
-                    <Button Command="{Binding NavigateAboutCommand}"
-                            Background="Transparent"
-                            Foreground="#E8DAEF"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Left"
-                            Padding="15,12"
-                            FontSize="14"
-                            Cursor="Hand">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="ℹ️" FontSize="16" VerticalAlignment="Center"/>
-                            <TextBlock Text="Acerca de" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-
-                <!-- Espacio flexible -->
-                <StackPanel Spacing="0" VerticalAlignment="Bottom" Margin="0,0,0,15">
-                    <Border Height="1" Background="#5C2D91" Margin="15,0"/>
-
-                    <!-- Usuario logueado -->
-                    <Border Background="#3A0D6E" CornerRadius="8" Padding="12,10" Margin="10,12,10,0">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="{Binding CurrentUsername}"
-                                       FontSize="13"
-                                       FontWeight="SemiBold"
-                                       Foreground="#E8DAEF"/>
-                            <TextBlock Text="{Binding CurrentRole}"
-                                       FontSize="11"
-                                       Foreground="#BB8FCE"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Botón cerrar sesión -->
-                    <Button Command="{Binding LogoutCommand}"
-                            Background="Transparent"
-                            Foreground="#BB8FCE"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Center"
-                            Padding="10,10"
-                            FontSize="12"
-                            Cursor="Hand"
-                            Margin="10,6,10,0">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="🚪" FontSize="13" VerticalAlignment="Center"/>
-                            <TextBlock Text="Cerrar Sesión" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-
-                    <TextBlock Text="{Binding AppVersionLabel}"
-                               FontSize="10"
-                               Foreground="#7B1FA2"
-                               HorizontalAlignment="Center"
-                               Margin="0,8,0,0"/>
-                </StackPanel>
-            </StackPanel>
+                        <TextBlock Text="SISTEMA" Classes="nav-section"/>
+                        <Button Classes="nav" Command="{Binding NavigateUsersCommand}" Content="Usuarios"
+                                IsVisible="{Binding ShowAdminOnly}"/>
+                        <Button Classes="nav" Command="{Binding NavigateActivityCommand}" Content="Actividad"
+                                IsVisible="{Binding ShowAdminOnly}"/>
+                        <Button Classes="nav" Command="{Binding NavigateAboutCommand}" Content="Acerca de"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
 
-        <!-- Contenido principal -->
-        <DockPanel Background="#FAF3F7">
-            <!-- Barra superior -->
+        <!-- Main content -->
+        <DockPanel Background="{DynamicResource BackgroundAppBrush}">
             <Border DockPanel.Dock="Top"
-                    Background="#FFFFFF"
+                    Background="{DynamicResource BackgroundCardBrush}"
                     Padding="20,12"
-                    BorderBrush="#E8DAEF"
+                    BorderBrush="{DynamicResource BorderLightBrush}"
                     BorderThickness="0,0,0,1">
                 <TextBlock Text="{Binding CurrentViewTitle}"
-                           FontSize="20"
-                           FontWeight="Bold"
-                           Foreground="#4A148C"/>
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource PrimaryDarkBrush}"/>
             </Border>
 
-            <!-- Vista actual -->
-            <ContentControl Content="{Binding CurrentViewModel}"
-                            Margin="15"/>
+            <ContentControl Content="{Binding CurrentViewModel}" Margin="14"/>
         </DockPanel>
     </DockPanel>
-
-    <Window.Styles>
-        <Style Selector="ListBox">
-            <Setter Property="Background" Value="Transparent"/>
-        </Style>
-        <Style Selector="ListBoxItem">
-            <Setter Property="Background" Value="Transparent"/>
-        </Style>
-        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#F3E5F5"/>
-        </Style>
-        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
-            <Setter Property="Background" Value="#E1BEE7"/>
-        </Style>
-    </Window.Styles>
 </Window>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -14,7 +15,9 @@ public partial class QuickAddProductDialog : Window
     private readonly string _barcode;
     private readonly ProductRepository _productRepo;
     private readonly CategoryRepository _categoryRepo;
+    private readonly SupplierRepository _supplierRepo;
     private List<Category> _categories = new();
+    private List<Supplier> _suppliers = new();
 
     public Product? CreatedProduct { get; private set; }
 
@@ -26,11 +29,13 @@ public partial class QuickAddProductDialog : Window
         _barcode = barcode;
         _productRepo = new ProductRepository(connectionString);
         _categoryRepo = new CategoryRepository(connectionString);
+        _supplierRepo = new SupplierRepository(connectionString);
 
         BarcodeBox.Text = barcode;
         BarcodeBox.TextChanged += OnBarcodeTextChanged;
-        NameBox.TextChanged += OnNameTextChanged;
-        PriceBox.TextChanged += OnPriceTextChanged;
+        NameBox.TextChanged += (_, _) => HideError("Name");
+        PriceBox.TextChanged += (_, _) => HideError("Price");
+        CostBox.TextChanged += (_, _) => HideError("Cost");
         StockBox.TextChanged += (_, _) => HideError("Stock");
         MinStockBox.TextChanged += (_, _) => HideError("MinStock");
         CategoryCombo.SelectionChanged += (_, _) => HideError("Category");
@@ -38,15 +43,17 @@ public partial class QuickAddProductDialog : Window
         SaveButton.Click += OnSave;
         CancelButton.Click += OnCancel;
 
-        LoadCategories();
+        LoadReferenceData();
 
         Opened += (_, _) => (string.IsNullOrEmpty(barcode) ? BarcodeBox : NameBox).Focus();
     }
 
-    private void LoadCategories()
+    private void LoadReferenceData()
     {
         _categories = _categoryRepo.GetAll().ToList();
         CategoryCombo.ItemsSource = _categories;
+        _suppliers = _supplierRepo.GetAll().ToList();
+        SupplierCombo.ItemsSource = _suppliers;
     }
 
     private void OnBarcodeTextChanged(object? sender, TextChangedEventArgs e)
@@ -67,19 +74,9 @@ public partial class QuickAddProductDialog : Window
         HideError("Barcode");
     }
 
-    private void OnNameTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        HideError("Name");
-    }
-
-    private void OnPriceTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        HideError("Price");
-    }
-
     private void OnSave(object? sender, RoutedEventArgs e)
     {
-        var (isValid, errorMsg, field) = ValidateInputs(out var price, out var stock, out var minStock);
+        var (isValid, errorMsg, field) = ValidateInputs(out var price, out var cost, out var stock, out var minStock);
 
         if (!isValid)
         {
@@ -88,15 +85,19 @@ public partial class QuickAddProductDialog : Window
         }
 
         var selectedCategory = CategoryCombo.SelectedItem as Category;
+        var selectedSupplier = SupplierCombo.SelectedItem as Supplier;
 
         var product = new Product
         {
             Name = NameBox.Text!.Trim(),
+            Description = DescriptionBox.Text?.Trim() ?? "",
             Barcode = BarcodeBox.Text!.Trim(),
             Price = price,
+            Cost = cost,
             Stock = stock,
             MinStock = minStock,
-            CategoryId = selectedCategory?.Id ?? 0
+            CategoryId = selectedCategory?.Id ?? 0,
+            SupplierId = selectedSupplier?.Id
         };
 
         try
@@ -116,9 +117,10 @@ public partial class QuickAddProductDialog : Window
     }
 
     private (bool isValid, string errorMsg, string field) ValidateInputs(
-        out decimal price, out int stock, out int minStock)
+        out decimal price, out decimal cost, out int stock, out int minStock)
     {
         price = 0m;
+        cost = 0m;
         stock = 0;
         minStock = 0;
 
@@ -136,6 +138,10 @@ public partial class QuickAddProductDialog : Window
 
         if (!InputValidator.TryParsePrice(PriceBox.Text, out price, out var priceError))
             return (false, priceError, "Price");
+
+        var costText = (CostBox.Text ?? "").Trim();
+        if (costText.Length > 0 && !InputValidator.TryParseMoney(costText, out cost, out var costError))
+            return (false, costError, "Cost");
 
         if (CategoryCombo.SelectedItem == null)
             return (false, "Debe seleccionar una categoría", "Category");
@@ -169,6 +175,11 @@ public partial class QuickAddProductDialog : Window
                 PriceError.Text = message;
                 PriceError.IsVisible = true;
                 PriceBox.Classes.Add("error");
+                break;
+            case "Cost":
+                CostError.Text = message;
+                CostError.IsVisible = true;
+                CostBox.Classes.Add("error");
                 break;
             case "Category":
                 CategoryError.Text = message;
@@ -209,6 +220,10 @@ public partial class QuickAddProductDialog : Window
                 PriceError.IsVisible = false;
                 PriceBox.Classes.Remove("error");
                 break;
+            case "Cost":
+                CostError.IsVisible = false;
+                CostBox.Classes.Remove("error");
+                break;
             case "Category":
                 CategoryError.IsVisible = false;
                 break;
@@ -229,6 +244,7 @@ public partial class QuickAddProductDialog : Window
         BarcodeError.IsVisible = false;
         NameError.IsVisible = false;
         PriceError.IsVisible = false;
+        CostError.IsVisible = false;
         CategoryError.IsVisible = false;
         StockError.IsVisible = false;
         MinStockError.IsVisible = false;
@@ -236,6 +252,7 @@ public partial class QuickAddProductDialog : Window
         BarcodeBox.Classes.Remove("error");
         NameBox.Classes.Remove("error");
         PriceBox.Classes.Remove("error");
+        CostBox.Classes.Remove("error");
         StockBox.Classes.Remove("error");
         MinStockBox.Classes.Remove("error");
     }

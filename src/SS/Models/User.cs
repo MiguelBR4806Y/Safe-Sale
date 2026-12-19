@@ -16,5 +16,11 @@ public partial class User : ObservableObject
     [ObservableProperty]
     private string _role = "";
 
+    [ObservableProperty]
+    private string _modules = "ventas";
+
+    [ObservableProperty]
+    private decimal _commissionPct;
+
     public DateTime CreatedAt { get; set; }
 }

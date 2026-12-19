@@ -23,7 +23,7 @@ public partial class AboutViewModel : ViewModelBase
     private string _updateStatus = "";
 
     [ObservableProperty]
-    private string _updateStatusColor = "#4A148C";
+    private string _updateStatusColor = "#2563EB";
 
     [ObservableProperty]
     private bool _isChecking;
@@ -32,7 +32,7 @@ public partial class AboutViewModel : ViewModelBase
 
     public AboutViewModel()
     {
-        AppVersion = $"v{Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.1"}";
+        AppVersion = $"v{Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.1.0"}";
         CheckForUpdatesCommand = new RelayCommand(OnCheckForUpdates);
     }
 
@@ -40,7 +40,7 @@ public partial class AboutViewModel : ViewModelBase
     {
         IsChecking = true;
         UpdateStatus = "Buscando actualizaciones...";
-        UpdateStatusColor = "#FF9800";
+        UpdateStatusColor = "#D97706";
 
         try
         {
@@ -58,12 +58,12 @@ public partial class AboutViewModel : ViewModelBase
                 if (hasUpdate)
                 {
                     UpdateStatus = "Actualización instalada. La app se reiniciará...";
-                    UpdateStatusColor = "#4CAF50";
+                    UpdateStatusColor = "#16A34A";
                 }
                 else
                 {
-                    UpdateStatus = "✓ Tu app está actualizada";
-                    UpdateStatusColor = "#4CAF50";
+                    UpdateStatus = "La aplicación está actualizada";
+                    UpdateStatusColor = "#16A34A";
                 }
                 IsChecking = false;
             });
@@ -73,7 +73,7 @@ public partial class AboutViewModel : ViewModelBase
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
                 UpdateStatus = $"Error: {ex.Message}";
-                UpdateStatusColor = "#EF5350";
+                UpdateStatusColor = "#DC2626";
                 IsChecking = false;
             });
         }

@@ -1,140 +1,92 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SS.ViewModels"
+             xmlns:md="using:SS.Models"
              x:Class="SS.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
 
-    <UserControl.Styles>
-        <Style Selector="TextBlock.card-icon">
-            <Setter Property="FontSize" Value="28"/>
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-            <Setter Property="VerticalAlignment" Value="Top"/>
-            <Setter Property="Opacity" Value="0.3"/>
-        </Style>
-    </UserControl.Styles>
-
-    <Border Background="{StaticResource BackgroundAppBrush}" CornerRadius="8">
+    <Border Background="{DynamicResource BackgroundAppBrush}" CornerRadius="8">
         <ScrollViewer>
-            <StackPanel Margin="24" Spacing="20">
+            <StackPanel Margin="12" Spacing="14">
 
-                <!-- Header -->
                 <StackPanel Spacing="2">
                     <TextBlock Text="DASHBOARD" Classes="page-title"/>
-                    <TextBlock Text="Resumen general del sistema" Classes="page-subtitle"/>
+                    <TextBlock Text="Resumen general del negocio" Classes="page-subtitle"/>
                 </StackPanel>
 
-                <!-- KPI Cards -->
-                <UniformGrid Columns="2" Rows="2" Margin="0,5">
-                    <!-- Ventas Hoy -->
-                    <Border Classes="stat-card" Margin="4">
-                        <Grid>
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="VENTAS HOY"
-                                    FontSize="10"
-                                    FontWeight="SemiBold"
-                                    Foreground="{StaticResource TextMutedBrush}"
-                                    LetterSpacing="1"/>
-                                <TextBlock Text="{Binding TodaySales, StringFormat='{}${0}'}"
-                                    Classes="kpi-value"
-                                    Foreground="{StaticResource PrimaryDarkBrush}"/>
-                                <TextBlock Text="ingresos del día" Classes="caption"/>
-                            </StackPanel>
-                            <TextBlock Text="&#x1F4B0;" Classes="card-icon"/>
-                        </Grid>
+                <UniformGrid Columns="3" Rows="2">
+                    <Border Classes="stat-card" Margin="5">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="VENTAS HOY" Classes="kpi-label"/>
+                            <TextBlock Text="{Binding TodaySales, StringFormat='{}${0:F2}'}" Classes="kpi-value"/>
+                            <TextBlock Text="ingresos del día" Classes="caption"/>
+                        </StackPanel>
                     </Border>
-
-                    <!-- Ingresos Mes -->
-                    <Border Classes="stat-card" Margin="4">
-                        <Grid>
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="INGRESOS MES"
-                                    FontSize="10"
-                                    FontWeight="SemiBold"
-                                    Foreground="{StaticResource TextMutedBrush}"
-                                    LetterSpacing="1"/>
-                                <TextBlock Text="{Binding MonthIncome, StringFormat='{}${0}'}"
-                                    Classes="kpi-value"/>
-                                <TextBlock Text="acumulado mensual" Classes="caption"/>
-                            </StackPanel>
-                            <TextBlock Text="&#x1F4C8;" Classes="card-icon"/>
-                        </Grid>
+                    <Border Classes="stat-card" Margin="5">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="GANANCIA HOY" Classes="kpi-label"/>
+                            <TextBlock Text="{Binding TodayProfit, StringFormat='{}${0:F2}'}" Classes="kpi-value"
+                                       Foreground="{DynamicResource SuccessBrush}"/>
+                            <TextBlock Text="ventas menos costo" Classes="caption"/>
+                        </StackPanel>
                     </Border>
-
-                    <!-- Productos Activos -->
-                    <Border Classes="stat-card" Margin="4">
-                        <Grid>
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="PRODUCTOS"
-                                    FontSize="10"
-                                    FontWeight="SemiBold"
-                                    Foreground="{StaticResource TextMutedBrush}"
-                                    LetterSpacing="1"/>
-                                <TextBlock Text="{Binding ActiveProducts}"
-                                    Classes="kpi-value"
-                                    Foreground="{StaticResource SuccessBrush}"/>
-                                <TextBlock Text="productos activos" Classes="caption"/>
-                            </StackPanel>
-                            <TextBlock Text="&#x1F4E6;" Classes="card-icon"/>
-                        </Grid>
+                    <Border Classes="stat-card" Margin="5">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="INGRESOS DEL MES" Classes="kpi-label"/>
+                            <TextBlock Text="{Binding MonthIncome, StringFormat='{}${0:F2}'}" Classes="kpi-value"/>
+                            <TextBlock Text="acumulado mensual" Classes="caption"/>
+                        </StackPanel>
                     </Border>
-
-                    <!-- Total Ventas -->
-                    <Border Classes="stat-card" Margin="4">
-                        <Grid>
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="TRANSACCIONES"
-                                    FontSize="10"
-                                    FontWeight="SemiBold"
-                                    Foreground="{StaticResource TextMutedBrush}"
-                                    LetterSpacing="1"/>
-                                <TextBlock Text="{Binding TodayCustomers}"
-                                    Classes="kpi-value"
-                                    Foreground="{StaticResource WarningBrush}"/>
-                                <TextBlock Text="ventas realizadas" Classes="caption"/>
-                            </StackPanel>
-                            <TextBlock Text="&#x1F4CB;" Classes="card-icon"/>
-                        </Grid>
+                    <Border Classes="stat-card" Margin="5">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="PRODUCTOS ACTIVOS" Classes="kpi-label"/>
+                            <TextBlock Text="{Binding ActiveProducts}" Classes="kpi-value"/>
+                            <TextBlock Text="en inventario" Classes="caption"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="stat-card" Margin="5">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="TRANSACCIONES" Classes="kpi-label"/>
+                            <TextBlock Text="{Binding TodayCustomers}" Classes="kpi-value"/>
+                            <TextBlock Text="ventas registradas" Classes="caption"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="stat-card" Margin="5">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="STOCK BAJO" Classes="kpi-label"/>
+                            <TextBlock Text="{Binding LowStockCount}" Classes="kpi-value"
+                                       Foreground="{DynamicResource DangerBrush}"/>
+                            <TextBlock Text="productos por reponer" Classes="caption"/>
+                        </StackPanel>
                     </Border>
                 </UniformGrid>
 
-                <!-- Últimas ventas -->
                 <Border Classes="card">
-                    <StackPanel Spacing="12">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="&#x1F4C5;" FontSize="16" VerticalAlignment="Center"/>
-                            <TextBlock Text="Últimas Ventas" Classes="section-title" VerticalAlignment="Center"/>
-                        </StackPanel>
-
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Últimas ventas" Classes="section-title"/>
                         <Border Classes="separator"/>
-
-                        <ListBox ItemsSource="{Binding RecentSales}" Height="220">
+                        <Grid ColumnDefinitions="80,*,Auto,Auto" Margin="8,0">
+                            <TextBlock Text="VENTA" Classes="kpi-label"/>
+                            <TextBlock Grid.Column="1" Text="FECHA" Classes="kpi-label"/>
+                            <TextBlock Grid.Column="2" Text="ESTADO" Classes="kpi-label" Margin="0,0,12,0"/>
+                            <TextBlock Grid.Column="3" Text="TOTAL" Classes="kpi-label" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <ListBox ItemsSource="{Binding RecentSales}" MaxHeight="280">
                             <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Padding="10,8"
-                                            Background="{StaticResource PrimaryBackgroundBrush}"
-                                            CornerRadius="8"
-                                            Margin="0,2">
-                                        <Grid ColumnDefinitions="Auto,*,Auto">
-                                            <Border Grid.Column="0"
-                                                    Background="{StaticResource PrimarySurfaceBrush}"
-                                                    CornerRadius="8"
-                                                    Width="36" Height="36"
-                                                    Margin="0,0,10,0">
-                                                <TextBlock Text="&#x1F4B3;"
-                                                           FontSize="16"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center"/>
-                                            </Border>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                                <TextBlock Text="{Binding Id, StringFormat='Venta #{0}'}"
-                                                           Classes="card-value"/>
-                                                <TextBlock Text="{Binding CreatedAt}" Classes="caption"/>
-                                            </StackPanel>
-                                            <TextBlock Grid.Column="2"
-                                                       Text="{Binding Total, StringFormat='{}${0:F2}'}"
-                                                       FontSize="15"
-                                                       FontWeight="Bold"
-                                                       Foreground="{StaticResource PrimaryMediumBrush}"
+                                <DataTemplate x:DataType="md:Sale">
+                                    <Border Padding="10,8" Background="{DynamicResource PrimaryHoverBrush}"
+                                            CornerRadius="6" Margin="0,2">
+                                        <Grid ColumnDefinitions="80,*,Auto,Auto">
+                                            <TextBlock Text="{Binding Id, StringFormat='#{0}'}" Classes="card-value"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding CreatedAt}" Classes="caption"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding EstadoLabel}" FontSize="10.5"
+                                                       FontWeight="SemiBold" Foreground="{Binding EstadoColor}"
+                                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding TotalLabel}" FontSize="13.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource PrimaryMediumBrush}"
                                                        VerticalAlignment="Center"/>
                                         </Grid>
                                     </Border>

@@ -2,217 +2,98 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:md="using:SS.Models"
         x:Class="SS.Dialogs.QuickAddProductDialog"
-        Title="Agregar Producto Rápido"
+        Title="Agregar Producto"
         Icon="/Assets/SS-ico.png"
-        Width="400" Height="580"
+        Width="430" Height="720"
+        MinWidth="400" MinHeight="500"
         WindowStartupLocation="CenterOwner"
-        CanResize="False"
-        Background="#FAF3F7">
+        CanResize="True"
+        Background="{DynamicResource BackgroundAppBrush}">
 
-    <Window.Styles>
-        <Style Selector="TextBox">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="BorderBrush" Value="#E8DAEF"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Foreground" Value="#212121"/>
-            <Setter Property="CaretBrush" Value="#4A148C"/>
-        </Style>
-        <Style Selector="TextBox:focus">
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Foreground" Value="#212121"/>
-            <Setter Property="BorderBrush" Value="#7B1FA2"/>
-        </Style>
-        <Style Selector="TextBox:error">
-            <Setter Property="BorderBrush" Value="#EF5350"/>
-        </Style>
-        <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#7B1FA2"/>
-        </Style>
-        <Style Selector="TextBox:error /template/ Border#PART_BorderElement">
-            <Setter Property="BorderBrush" Value="#EF5350"/>
-        </Style>
-        <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#BB8FCE"/>
-        </Style>
-        <Style Selector="ComboBox">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="BorderBrush" Value="#E8DAEF"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Foreground" Value="#212121"/>
-            <Setter Property="MinHeight" Value="34"/>
-        </Style>
-        <Style Selector="ComboBox:focus /template/ Border#PART_BorderElement">
-            <Setter Property="BorderBrush" Value="#7B1FA2"/>
-        </Style>
-        <Style Selector="ComboBox:pointerover /template/ Border#PART_BorderElement">
-            <Setter Property="BorderBrush" Value="#BB8FCE"/>
-        </Style>
-    </Window.Styles>
+    <Border Classes="card" Margin="14" Padding="22">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Nuevo producto" FontSize="18" FontWeight="Bold"
+                           Foreground="{DynamicResource PrimaryDarkBrush}"
+                           HorizontalAlignment="Center" Margin="0,0,0,4"/>
 
-    <Border CornerRadius="12"
-            Background="#FFFFFF"
-            Margin="16"
-            Padding="24"
-            BorderBrush="#E8DAEF"
-            BorderThickness="1">
-        <StackPanel Spacing="10">
-            <TextBlock Text="Nuevo Producto"
-                       FontSize="18"
-                       FontWeight="Bold"
-                       Foreground="#4A148C"
-                       HorizontalAlignment="Center"
-                       Margin="0,0,0,4"/>
+                <TextBlock Text="Código de barras" Classes="field-label"/>
+                <TextBox Name="BarcodeBox" PlaceholderText="Ej: 1234567890123" MaxLength="64"/>
+                <TextBlock Text="EAN-13, UPC-A, CODE-128 o QR (sin espacios)"
+                           FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock Name="BarcodeError" FontSize="11" Foreground="{DynamicResource DangerBrush}"
+                           FontWeight="SemiBold" IsVisible="False"/>
 
-            <!-- Barcode -->
-            <TextBlock Text="Código de barras:"
-                       FontSize="12"
-                       Foreground="#6C3483"
-                       FontWeight="SemiBold"/>
-            <TextBox Name="BarcodeBox"
-                     PlaceholderText="Ej: 1234567890123"
-                     MaxLength="64"/>
-            <TextBlock Name="BarcodeHelp"
-                       Text="EAN-13, UPC-A, CODE-128 o QR (sin espacios)"
-                       FontSize="10"
-                       Foreground="#6C3483"
-                       Margin="0,2,0,0"/>
-            <TextBlock Name="BarcodeError"
-                       FontSize="11"
-                       Foreground="#EF5350"
-                       FontWeight="SemiBold"
-                       IsVisible="False"
-                       Margin="0,2,0,0"/>
+                <TextBlock Text="Nombre del producto" Classes="field-label"/>
+                <TextBox Name="NameBox" PlaceholderText="Mínimo 3 caracteres"/>
+                <TextBlock Name="NameError" FontSize="11" Foreground="{DynamicResource DangerBrush}"
+                           FontWeight="SemiBold" IsVisible="False"/>
 
-            <!-- Name -->
-            <TextBlock Text="Nombre del producto:"
-                       FontSize="12"
-                       Foreground="#6C3483"
-                       FontWeight="SemiBold"/>
-            <TextBox Name="NameBox"
-                     PlaceholderText="Mínimo 3 caracteres"/>
-            <TextBlock Name="NameError"
-                       FontSize="11"
-                       Foreground="#EF5350"
-                       FontWeight="SemiBold"
-                       IsVisible="False"
-                       Margin="0,2,0,0"/>
+                <TextBlock Text="Descripción" Classes="field-label"/>
+                <TextBox Name="DescriptionBox" PlaceholderText="Detalle opcional del producto"/>
 
-            <!-- Price -->
-            <TextBlock Text="Precio:"
-                       FontSize="12"
-                       Foreground="#6C3483"
-                       FontWeight="SemiBold"/>
-            <TextBox Name="PriceBox"
-                     PlaceholderText="Ej: 10.98 (punto decimal)"/>
-            <TextBlock Name="PriceError"
-                       FontSize="11"
-                       Foreground="#EF5350"
-                       FontWeight="SemiBold"
-                       IsVisible="False"
-                       Margin="0,2,0,0"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock Text="Precio de venta" Classes="field-label"/>
+                        <TextBox Name="PriceBox" PlaceholderText="Ej: 10.98"/>
+                        <TextBlock Name="PriceError" FontSize="11" Foreground="{DynamicResource DangerBrush}"
+                                   FontWeight="SemiBold" IsVisible="False"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="Costo" Classes="field-label"/>
+                        <TextBox Name="CostBox" Text="0" PlaceholderText="Ej: 7.50"/>
+                        <TextBlock Name="CostError" FontSize="11" Foreground="{DynamicResource DangerBrush}"
+                                   FontWeight="SemiBold" IsVisible="False"/>
+                    </StackPanel>
+                </Grid>
 
-            <!-- Categoría -->
-            <TextBlock Text="Categoría:"
-                       FontSize="12"
-                       Foreground="#6C3483"
-                       FontWeight="SemiBold"/>
-            <ComboBox Name="CategoryCombo"
-                      PlaceholderText="Seleccionar categoría...">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="md:Category">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="{Binding Icon}" FontSize="14"
-                                       VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding Name}" FontSize="13"
-                                       VerticalAlignment="Center" Foreground="#212121"/>
-                        </StackPanel>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-            <TextBlock Name="CategoryError"
-                       FontSize="11"
-                       Foreground="#EF5350"
-                       FontWeight="SemiBold"
-                       IsVisible="False"
-                       Margin="0,2,0,0"/>
+                <TextBlock Text="Categoría" Classes="field-label"/>
+                <ComboBox Name="CategoryCombo" PlaceholderText="Seleccionar categoría..."
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="md:Category">
+                            <TextBlock Text="{Binding Name}" FontSize="12.5"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Name="CategoryError" FontSize="11" Foreground="{DynamicResource DangerBrush}"
+                           FontWeight="SemiBold" IsVisible="False"/>
 
-            <!-- Stock -->
-            <TextBlock Text="Stock inicial:"
-                       FontSize="12"
-                       Foreground="#6C3483"
-                       FontWeight="SemiBold"/>
-            <TextBox Name="StockBox"
-                     PlaceholderText="Ej: 10"/>
-            <TextBlock Name="StockError"
-                       FontSize="11"
-                       Foreground="#EF5350"
-                       FontWeight="SemiBold"
-                       IsVisible="False"
-                       Margin="0,2,0,0"/>
+                <TextBlock Text="Proveedor (opcional)" Classes="field-label"/>
+                <ComboBox Name="SupplierCombo" PlaceholderText="Sin proveedor"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="md:Supplier">
+                            <TextBlock Text="{Binding Name}" FontSize="12.5"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
 
-            <!-- Stock mínimo -->
-            <TextBlock Text="Stock mínimo (alerta):"
-                       FontSize="12"
-                       Foreground="#6C3483"
-                       FontWeight="SemiBold"/>
-            <TextBox Name="MinStockBox"
-                     Text="5"
-                     PlaceholderText="5"/>
-            <TextBlock Name="MinStockError"
-                       FontSize="11"
-                       Foreground="#EF5350"
-                       FontWeight="SemiBold"
-                       IsVisible="False"
-                       Margin="0,2,0,0"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock Text="Stock inicial" Classes="field-label"/>
+                        <TextBox Name="StockBox" PlaceholderText="Ej: 10"/>
+                        <TextBlock Name="StockError" FontSize="11" Foreground="{DynamicResource DangerBrush}"
+                                   FontWeight="SemiBold" IsVisible="False"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="Stock mínimo" Classes="field-label"/>
+                        <TextBox Name="MinStockBox" Text="5" PlaceholderText="5"/>
+                        <TextBlock Name="MinStockError" FontSize="11" Foreground="{DynamicResource DangerBrush}"
+                                   FontWeight="SemiBold" IsVisible="False"/>
+                    </StackPanel>
+                </Grid>
 
-            <!-- Error general (para errores de BD) -->
-            <Border Name="ErrorBorder"
-                    IsVisible="False"
-                    Background="#22EF5350"
-                    CornerRadius="6"
-                    Padding="10,8">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Name="ErrorText"
-                               Foreground="#EF5350"
-                               FontSize="12"
-                               FontWeight="SemiBold"/>
-                    <TextBlock Text="\u2716"
-                               Foreground="#EF5350"
-                               FontSize="12"
-                               Cursor="Hand"
-                               VerticalAlignment="Center"/>
+                <Border Name="ErrorBorder" IsVisible="False" Classes="error-box">
+                    <TextBlock Name="ErrorText" Foreground="{DynamicResource DangerBrush}"
+                               FontSize="12" FontWeight="SemiBold"/>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+                    <Button Name="CancelButton" Content="Cancelar" Classes="secondary" FontSize="12" Padding="16,8"/>
+                    <Button Name="SaveButton" Content="Guardar" Classes="primary" FontSize="12" Padding="16,8"/>
                 </StackPanel>
-            </Border>
-
-            <StackPanel Orientation="Horizontal"
-                        HorizontalAlignment="Right"
-                        Spacing="8"
-                        Margin="0,4,0,0">
-                <Button Name="CancelButton"
-                        Content="Cancelar"
-                        Background="#EF5350"
-                        Foreground="White"
-                        FontSize="12"
-                        Padding="16,8"
-                        CornerRadius="6"
-                        Cursor="Hand"/>
-                <Button Name="SaveButton"
-                        Content="Guardar"
-                        Background="#4A148C"
-                        Foreground="White"
-                        FontSize="12"
-                        Padding="16,8"
-                        CornerRadius="6"
-                        Cursor="Hand"/>
             </StackPanel>
-        </StackPanel>
+        </ScrollViewer>
     </Border>
 </Window>

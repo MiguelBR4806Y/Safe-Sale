@@ -143,7 +143,7 @@ public class CashSessionRepository
                 SELECT COALESCE(SUM(total), 0),
                        COALESCE(SUM(CASE WHEN payment_method = 'Efectivo' THEN total ELSE 0 END), 0)
                 FROM sales
-                WHERE cash_session_id = @id";
+                WHERE cash_session_id = @id AND estado <> 'anulada'";
             sums.Parameters.AddWithValue("@id", sessionId);
 
             using var reader = sums.ExecuteReader();

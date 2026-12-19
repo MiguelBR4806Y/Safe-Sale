@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SS.ViewModels"
+             xmlns:md="using:SS.Models"
+             x:Class="SS.Views.ExpensesView"
+             x:DataType="vm:ExpensesViewModel">
+
+    <Grid ColumnDefinitions="330,*" ColumnSpacing="14">
+        <Border Grid.Column="0" Classes="card">
+            <ScrollViewer>
+                <StackPanel Spacing="10">
+                    <TextBlock Text="GASTOS" Classes="page-title"/>
+                    <TextBlock Text="{Binding FormTitle}" Classes="section-title"/>
+
+                    <TextBlock Text="Categoría" Classes="field-label"/>
+                    <AutoCompleteBox Text="{Binding CategoryInput, Mode=TwoWay}"
+                                     ItemsSource="{Binding Categories}"
+                                     FilterMode="Contains"
+                                     PlaceholderText="Ej: servicios, alquiler, compra"/>
+                    <TextBlock Text="Descripción" Classes="field-label"/>
+                    <TextBox Text="{Binding DescriptionInput, Mode=TwoWay}" PlaceholderText="Detalle del gasto"/>
+                    <TextBlock Text="Monto" Classes="field-label"/>
+                    <TextBox Text="{Binding AmountInput, Mode=TwoWay}" PlaceholderText="0.00"/>
+                    <TextBlock Text="Fecha" Classes="field-label"/>
+                    <DatePicker SelectedDate="{Binding ExpenseDate, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+
+                    <Border Classes="error-box" IsVisible="{Binding IsFromPurchase}">
+                        <TextBlock Text="Este gasto proviene de una compra. Para modificarlo o eliminarlo, anule la compra."
+                                   FontSize="11" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                        <Button Content="Guardar" Classes="primary" Command="{Binding SaveCommand}"/>
+                        <Button Content="Nuevo" Classes="secondary" Command="{Binding NewCommand}"/>
+                        <Button Content="Eliminar" Classes="danger" Command="{Binding DeleteCommand}"
+                                IsEnabled="{Binding IsEditing}"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+            <Border Grid.Row="0" Classes="success-box"
+                    IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusColor}"
+                           FontSize="12" FontWeight="SemiBold"/>
+            </Border>
+
+            <Border Grid.Row="1" Classes="card">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Desde" Classes="field-label"/>
+                        <DatePicker SelectedDate="{Binding FilterFrom, Mode=TwoWay}" Width="150"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="Hasta" Classes="field-label"/>
+                        <DatePicker SelectedDate="{Binding FilterTo, Mode=TwoWay}" Width="150"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="Filtrar" Classes="secondary" Command="{Binding RefreshCommand}"
+                            VerticalAlignment="Bottom" HorizontalAlignment="Left"/>
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <TextBlock Text="TOTAL DEL PERIODO" Classes="kpi-label" HorizontalAlignment="Right"/>
+                        <TextBlock Text="{Binding TotalLabel}" Classes="kpi-value" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="2" Classes="card" Padding="12">
+                <ListBox ItemsSource="{Binding Expenses}" SelectedItem="{Binding SelectedExpense, Mode=TwoWay}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="md:Expense">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                                <TextBlock Text="{Binding DateLabel}" Classes="caption" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Spacing="1">
+                                    <TextBlock Text="{Binding Category}" FontSize="12.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Description}" FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding SourceLabel}" Classes="caption"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="3" Text="{Binding AmountLabel}" FontSize="13"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

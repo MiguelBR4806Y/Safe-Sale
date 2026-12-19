@@ -81,7 +81,7 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
     private string _mobileScanFeedback = "";
 
     [ObservableProperty]
-    private string _mobileScanFeedbackColor = "#4A148C";
+    private string _mobileScanFeedbackColor = "#2563EB";
 
     [ObservableProperty]
     private bool _isCameraActive;
@@ -90,7 +90,7 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
     private string _scanFeedback = "";
 
     [ObservableProperty]
-    private string _scanFeedbackColor = "#4A148C";
+    private string _scanFeedbackColor = "#2563EB";
 
     [ObservableProperty]
     private bool _isScanning;
@@ -112,6 +112,12 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     private ObservableCollection<Product> _selectedProducts = new();
+
+    [ObservableProperty]
+    private string _statusMessage = "";
+
+    [ObservableProperty]
+    private string _statusColor = "#2563EB";
 
     public int SelectedCount => SelectedProducts.Count;
 
@@ -299,6 +305,8 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
     public void ConfirmClearInventory()
     {
         _productRepo.DeleteAll();
+        StatusMessage = "Inventario limpiado (los productos con ventas se conservan).";
+        StatusColor = "#16A34A";
         LoadData();
     }
 
@@ -419,9 +427,19 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
 
     public void ConfirmDeleteProducts(List<int> productIds)
     {
-        foreach (var id in productIds)
+        try
         {
-            _productRepo.Delete(id);
+            foreach (var id in productIds)
+            {
+                _productRepo.Delete(id);
+            }
+            StatusMessage = $"{productIds.Count} producto(s) eliminados.";
+            StatusColor = "#16A34A";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = ex.Message;
+            StatusColor = "#DC2626";
         }
         OnCancelSelection();
         LoadData();
@@ -529,7 +547,7 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
         Dispatcher.UIThread.Post(() =>
         {
             MobileScanFeedback = $"Codigo recibido: {barcode}";
-            MobileScanFeedbackColor = "#4CAF50";
+            MobileScanFeedbackColor = "#16A34A";
         });
     }
 
@@ -538,7 +556,7 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
         if (!CanManageInventory)
         {
             MobileScanFeedback = "Tu rol no permite modificar inventario";
-            MobileScanFeedbackColor = "#EF5350";
+            MobileScanFeedbackColor = "#DC2626";
             return;
         }
 
@@ -553,28 +571,28 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
             if (string.IsNullOrEmpty(barcode) || string.IsNullOrEmpty(name))
             {
                 MobileScanFeedback = "Datos incompletos del producto";
-                MobileScanFeedbackColor = "#EF5350";
+                MobileScanFeedbackColor = "#DC2626";
                 return;
             }
 
             if (name.Trim().Length < 3)
             {
                 MobileScanFeedback = "El nombre debe tener minimo 3 caracteres";
-                MobileScanFeedbackColor = "#EF5350";
+                MobileScanFeedbackColor = "#DC2626";
                 return;
             }
 
             if (!InputValidator.TryParsePrice(priceStr, out var price, out var priceError))
             {
                 MobileScanFeedback = priceError;
-                MobileScanFeedbackColor = "#EF5350";
+                MobileScanFeedbackColor = "#DC2626";
                 return;
             }
 
             if (!InputValidator.TryParseStock(stockStr, out var stock, out var stockError))
             {
                 MobileScanFeedback = stockError;
-                MobileScanFeedbackColor = "#EF5350";
+                MobileScanFeedbackColor = "#DC2626";
                 return;
             }
 
@@ -583,7 +601,7 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
                     out var minStock, out var minStockError))
             {
                 MobileScanFeedback = minStockError;
-                MobileScanFeedbackColor = "#EF5350";
+                MobileScanFeedbackColor = "#DC2626";
                 return;
             }
 
@@ -600,17 +618,17 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
             LoadData();
 
             MobileScanFeedback = $"\u2713 \"{name}\" agregado";
-            MobileScanFeedbackColor = "#4CAF50";
+            MobileScanFeedbackColor = "#16A34A";
         }
         catch (Exception ex) when (DbErrors.IsDuplicateKey(ex))
         {
             MobileScanFeedback = "Ya existe un producto con ese codigo";
-            MobileScanFeedbackColor = "#EF5350";
+            MobileScanFeedbackColor = "#DC2626";
         }
         catch
         {
             MobileScanFeedback = "Error al guardar producto";
-            MobileScanFeedbackColor = "#EF5350";
+            MobileScanFeedbackColor = "#DC2626";
         }
     }
 
@@ -680,7 +698,7 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
                     if (!IsCameraActive)
                     {
                         ScanFeedback = "No se pudo acceder a la camara";
-                        ScanFeedbackColor = "#EF5350";
+                        ScanFeedbackColor = "#DC2626";
                     }
                 });
             });
@@ -708,13 +726,13 @@ public partial class InventoryViewModel : ViewModelBase, IDisposable
                     if (product != null)
                     {
                         ScanFeedback = $"\u2713 {product.Name} encontrado (Stock: {product.Stock})";
-                        ScanFeedbackColor = "#4CAF50";
+                        ScanFeedbackColor = "#16A34A";
                         SelectedProduct = Products.FirstOrDefault(p => p.Id == product.Id);
                     }
                     else
                     {
                         ScanFeedback = $"Nuevo codigo: {code}";
-                        ScanFeedbackColor = "#FF9800";
+                        ScanFeedbackColor = "#D97706";
                         AddProductRequested?.Invoke(code);
                     }
                 });

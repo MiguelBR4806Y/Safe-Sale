@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SS.Dialogs.ReasonDialog"
+        Title="Motivo"
+        Icon="/Assets/SS-ico.png"
+        Width="420" Height="250"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        Background="{DynamicResource BackgroundAppBrush}">
+
+    <Border Classes="card" Margin="14" Padding="20">
+        <StackPanel Spacing="12">
+            <TextBlock Name="PromptText" FontSize="13.5" FontWeight="SemiBold"
+                       Foreground="{DynamicResource PrimaryDarkBrush}" TextWrapping="Wrap"/>
+            <TextBox Name="ReasonBox" PlaceholderText="Escriba el motivo..." Height="72"
+                     AcceptsReturn="True" TextWrapping="Wrap"/>
+            <TextBlock Name="ErrorText" FontSize="11" FontWeight="SemiBold"
+                       Foreground="{DynamicResource DangerBrush}" IsVisible="False"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Name="CancelButton" Content="Cancelar" Classes="secondary"/>
+                <Button Name="ConfirmButton" Content="Confirmar" Classes="primary"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

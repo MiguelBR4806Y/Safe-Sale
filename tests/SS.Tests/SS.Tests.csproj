@@ -22,6 +22,8 @@
     <Compile Include="..\..\src\SS\Services\InputValidator.cs" Link="InputValidator.cs" />
     <Compile Include="..\..\src\SS\Services\PasswordHasher.cs" Link="PasswordHasher.cs" />
     <Compile Include="..\..\src\SS\Services\UserValidator.cs" Link="UserValidator.cs" />
+    <Compile Include="..\..\src\SS\Services\PayrollCalculator.cs" Link="PayrollCalculator.cs" />
+    <Compile Include="..\..\src\SS\Services\SaleCalculator.cs" Link="SaleCalculator.cs" />
   </ItemGroup>
 
 </Project>

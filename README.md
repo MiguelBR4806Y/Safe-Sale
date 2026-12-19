@@ -17,6 +17,26 @@ Safe-Sale es una aplicación de mostrador que combina **punto de venta**, **inve
 
 Para el detalle técnico ver las secciones **Base de Datos**, **Estructura del Proyecto** y la guía de **Presentación en PowerPoint** al final.
 
+### Funcionalidades añadidas en 1.1 (paridad con Gest)
+
+- **Inventario ampliado**: costo, descripción, proveedor, margen, historial de movimientos de stock y bloqueo de borrado de productos con ventas.
+- **POS**: promociones automáticas (porcentaje, monto fijo y 2x1), descuento manual, cliente, venta a crédito, efectivo recibido/vuelto y pago exacto.
+- **Clientes**: catálogo con código único, límite de crédito, saldo por abonos, historial de compras y bloqueo de borrado con historial.
+- **Ventas**: anulación con motivo (revierte stock y crédito), costo congelado por línea, margen histórico, idempotencia del cobro y exportación CSV.
+- **Facturación PDF**: factura A4 con logo textual/datos del negocio, desglose de descuento, IVA, vuelto y aviso de venta anulada.
+- **Etiquetas PDF**: hojas de 24 etiquetas (4×6) con código **Code128** generado por ZXing, nombre, descripción, precio y código interno persistido.
+- **Promociones**: CRUD con vigencia, alcance por producto, categoría o todo el inventario.
+- **Proveedores, compras y gastos**: costo promedio ponderado, compra que genera gasto, anulación con verificación de stock vendido y gastos por categoría.
+- **Recepción de proveedores e importación CSV**: verificación previa sin escritura, filas válidas/fallidas con motivo y sugerencia, reporte CSV de fallidas, categorías nuevas opcionales y plantilla descargable.
+- **Contabilidad**: ingresos, costo de ventas, gastos, utilidad y margen; series por día/mes, desglose por método de pago, márgenes por producto y exportación CSV.
+- **Caja**: cierre con desglose por método de pago y resumen de ventas anuladas.
+- **RRHH y nómina**: empleados, cálculo INSS laboral (7 %), IR progresivo (Ley 822), INSS patronal, INATEC, bonos puntuales/recurrentes, comisiones y control de vacaciones (2.5 días/mes, tope 30).
+- **Usuarios y módulos**: administración de cuentas, módulos (`ventas`, `contabilidad`, `rrhh`) y comisión; los módulos controlan la visibilidad de secciones.
+- **Auditoría**: tabla `events` visible en **Actividad**, con filtros y exportación.
+- **Asistente IA opcional**: compatible con Groq/OpenAI/Ollama mediante `SAFESALE_AI_URL`, `SAFESALE_AI_KEY` (opcional) y `SAFESALE_AI_MODEL`; si no está configurado muestra el contexto local sin fallar.
+- **Interfaz sobria**: paleta azul pizarra, tipografía Inter y sin emojis; la página del escáner móvil también fue actualizada.
+- **Modo claro / oscuro**: botón de cambio en el login y en la barra lateral, con temas definidos por `ThemeDictionaries` y preferencia persistida en `theme.txt` dentro de los datos locales de la app.
+
 ### Roles
 
 | Rol | Inventario | Ventas | Caja | Registros |

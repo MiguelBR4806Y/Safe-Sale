@@ -1,0 +1,175 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SS.ViewModels"
+             xmlns:md="using:SS.Models"
+             x:Class="SS.Views.AccountingView"
+             x:DataType="vm:AccountingViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+        <Border Grid.Row="0" Classes="card">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Desde" Classes="field-label"/>
+                    <DatePicker SelectedDate="{Binding FromDate, Mode=TwoWay}" Width="150"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="Hasta" Classes="field-label"/>
+                    <DatePicker SelectedDate="{Binding ToDate, Mode=TwoWay}" Width="150"/>
+                </StackPanel>
+                <Button Grid.Column="2" Content="Actualizar" Classes="primary"
+                        Command="{Binding RefreshCommand}" VerticalAlignment="Bottom"/>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="Exportar CSV" Classes="secondary" Command="{Binding ExportCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+                <Border Grid.Column="0" Classes="stat-card">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="INGRESOS" Classes="kpi-label"/>
+                        <TextBlock Text="{Binding Summary.IncomeLabel}" Classes="kpi-value"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="stat-card">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="COSTO DE VENTAS" Classes="kpi-label"/>
+                        <TextBlock Text="{Binding Summary.SalesCostLabel}" Classes="kpi-value"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="stat-card">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="GASTOS" Classes="kpi-label"/>
+                        <TextBlock Text="{Binding Summary.ExpensesLabel}" Classes="kpi-value"
+                                   Foreground="{DynamicResource DangerBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Classes="stat-card">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="UTILIDAD" Classes="kpi-label"/>
+                        <TextBlock Text="{Binding Summary.ProfitLabel}" Classes="kpi-value"
+                                   Foreground="{DynamicResource SuccessBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Classes="stat-card">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="MARGEN" Classes="kpi-label"/>
+                        <TextBlock Text="{Binding Summary.MarginLabel}" Classes="kpi-value"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding PeriodLabel}" Classes="caption"/>
+                <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" FontSize="11"
+                           FontWeight="SemiBold" Foreground="{Binding StatusColor}"
+                           IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </Grid>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <StackPanel Grid.Column="0" Spacing="12">
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Serie de ventas" Classes="section-title"/>
+                            <Border Classes="separator"/>
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,0,0,4">
+                                <TextBlock Text="PERIODO" Classes="kpi-label"/>
+                                <TextBlock Grid.Column="1" Text="VENTAS" Classes="kpi-label" HorizontalAlignment="Right"/>
+                                <TextBlock Grid.Column="2" Text="GANANCIA" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Series}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,3">
+                                            <TextBlock Text="{Binding Label}" FontSize="11.5"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding SalesLabel}" FontSize="11.5"
+                                                       HorizontalAlignment="Right"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding ProfitLabel}" FontSize="11.5"
+                                                       FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}"
+                                                       HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Gastos por categoría" Classes="section-title"/>
+                            <Border Classes="separator"/>
+                            <ItemsControl ItemsSource="{Binding ExpenseCategories}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                                            <TextBlock Text="{Binding Category}" FontSize="12"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding AmountLabel}" FontSize="12"
+                                                       FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Ventas por método de pago" Classes="section-title"/>
+                            <Border Classes="separator"/>
+                            <ItemsControl ItemsSource="{Binding PaymentBreakdown}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,4">
+                                            <TextBlock Text="{Binding Method}" FontSize="12"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Count}" Classes="caption"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding TotalLabel}" FontSize="12"
+                                                       FontWeight="SemiBold" Foreground="{DynamicResource PrimaryMediumBrush}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Border Grid.Column="1" Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Margen por producto" Classes="section-title"/>
+                        <Border Classes="separator"/>
+                        <Grid ColumnDefinitions="2*,60,80,80,80,60" Margin="8,0">
+                            <TextBlock Text="PRODUCTO" Classes="kpi-label"/>
+                            <TextBlock Grid.Column="1" Text="UDs" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="2" Text="INGRESO" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="3" Text="COSTO" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="4" Text="GANANCIA" Classes="kpi-label" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="5" Text="MARGEN" Classes="kpi-label" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <ListBox ItemsSource="{Binding Margins}" MaxHeight="420">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="2*,60,80,80,80,60">
+                                        <TextBlock Text="{Binding ProductName}" FontSize="12"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Units}" FontSize="12"
+                                                   HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding RevenueLabel}" FontSize="12"
+                                                   HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding CostLabel}" FontSize="12"
+                                                   HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding ProfitLabel}" FontSize="12"
+                                                   FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}"
+                                                   HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="5" Text="{Binding MarginLabel}" FontSize="12"
+                                                   HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

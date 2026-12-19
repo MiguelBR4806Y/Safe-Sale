@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SS.ViewModels"
+             xmlns:md="using:SS.Models"
+             x:Class="SS.Views.PurchasesView"
+             x:DataType="vm:PurchasesViewModel">
+
+    <Grid ColumnDefinitions="390,*" ColumnSpacing="14">
+        <!-- Nueva compra -->
+        <Border Grid.Column="0" Classes="card">
+            <ScrollViewer>
+                <StackPanel Spacing="10">
+                    <TextBlock Text="COMPRAS" Classes="page-title"/>
+                    <TextBlock Text="Registrar compra a proveedor" Classes="section-title"/>
+                    <TextBlock Text="La compra suma stock, recalcula el costo promedio ponderado y genera el gasto."
+                               Classes="caption" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="Proveedor (opcional)" Classes="field-label"/>
+                    <ComboBox ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier, Mode=TwoWay}"
+                              PlaceholderText="Sin proveedor" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="md:Supplier">
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Text="Producto" Classes="field-label"/>
+                    <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct, Mode=TwoWay}"
+                              PlaceholderText="Seleccionar producto..." HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="md:Product">
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="Cantidad" Classes="field-label"/>
+                            <TextBox Text="{Binding QuantityInput, Mode=TwoWay}" PlaceholderText="1"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="Costo unitario" Classes="field-label"/>
+                            <TextBox Text="{Binding UnitCostInput, Mode=TwoWay}" PlaceholderText="0.00"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Button Content="Agregar línea" Classes="secondary"
+                            Command="{Binding AddLineCommand}" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"/>
+
+                    <Border Classes="separator"/>
+
+                    <ItemsControl ItemsSource="{Binding DraftLines}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PurchaseDraftLine">
+                                <Border Classes="card-flat" Padding="10,8" Margin="0,3">
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                                        <TextBlock Text="{Binding ProductName}" FontSize="12" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="1" FontSize="11"
+                                                   Text="{Binding Quantity}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding SubtotalLabel}" FontSize="12"
+                                                   FontWeight="SemiBold" Foreground="{DynamicResource PrimaryMediumBrush}"
+                                                   VerticalAlignment="Center"/>
+                                        <Button Grid.Column="3" Content="X" Classes="icon"
+                                                Command="{Binding $parent[UserControl].((vm:PurchasesViewModel)DataContext).RemoveDraftLineCommand}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                        <TextBlock Text="Total compra" Classes="section-title" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding DraftTotalLabel}" FontSize="16" FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryMediumBrush}" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Registrar compra" Classes="primary" Command="{Binding RegisterCommand}"/>
+                        <Button Content="Limpiar" Classes="secondary" Command="{Binding NewDraftCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Historial y detalle -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+            <Border Grid.Row="0" Classes="success-box"
+                    IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusColor}"
+                           FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            </Border>
+
+            <Border Grid.Row="1" Classes="card" Padding="12">
+                <Grid RowDefinitions="Auto,*">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,6">
+                        <Button Content="Refrescar" Classes="ghost" Command="{Binding RefreshCommand}"/>
+                    </StackPanel>
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Purchases}"
+                             SelectedItem="{Binding SelectedPurchase, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="md:Purchase">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                                    <TextBlock Text="{Binding Id, StringFormat='Compra #{0}'}" Classes="card-value"
+                                               VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Spacing="1">
+                                        <TextBlock Text="{Binding SupplierLabel}" FontSize="12"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="{Binding CreatedAt}" Classes="caption"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding StatusLabel}" FontSize="10.5"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding TotalLabel}" FontSize="13"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource PrimaryMediumBrush}"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="2" Classes="card" IsVisible="{Binding HasSelectedPurchase}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding SelectedPurchaseTitle}" Classes="section-title" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="Anular compra" Classes="danger"
+                                Command="{Binding AnnulCommand}" IsEnabled="{Binding CanAnnulSelected}"/>
+                    </Grid>
+                    <Border Classes="separator"/>
+                    <ItemsControl ItemsSource="{Binding PurchaseItems}" MaxHeight="160">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="md:PurchaseItem">
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12" Margin="0,3">
+                                    <TextBlock Text="{Binding ProductName}" FontSize="12"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Quantity}" FontSize="12"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding UnitCostLabel}" Classes="caption"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding SubtotalLabel}" FontSize="12"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource PrimaryMediumBrush}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

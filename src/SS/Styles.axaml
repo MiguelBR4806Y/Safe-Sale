@@ -2,181 +2,175 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- ============================================ -->
-    <!-- TEXTBLOCK STYLES                             -->
+    <!-- TYPOGRAPHY                                   -->
     <!-- ============================================ -->
 
-    <!-- Page Title: "DASHBOARD", "INVENTARIO", etc. -->
     <Style Selector="TextBlock.page-title">
-        <Setter Property="FontSize" Value="24"/>
+        <Setter Property="FontSize" Value="22"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryDarkBrush}"/>
     </Style>
 
-    <!-- Page Subtitle -->
     <Style Selector="TextBlock.page-subtitle">
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
     </Style>
 
-    <!-- Section Title -->
     <Style Selector="TextBlock.section-title">
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryDarkBrush}"/>
     </Style>
 
-    <!-- KPI Value -->
     <Style Selector="TextBlock.kpi-value">
-        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="FontSize" Value="24"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="Foreground" Value="{StaticResource PrimaryMediumBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryDarkBrush}"/>
     </Style>
 
-    <!-- KPI Label -->
     <Style Selector="TextBlock.kpi-label">
-        <Setter Property="FontSize" Value="11"/>
-        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+        <Setter Property="LetterSpacing" Value="0.6"/>
     </Style>
 
-    <!-- Card Value -->
     <Style Selector="TextBlock.card-value">
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryDarkBrush}"/>
     </Style>
 
-    <!-- Card Label -->
     <Style Selector="TextBlock.card-label">
         <Setter Property="FontSize" Value="11"/>
-        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
     </Style>
 
-    <!-- Body Text -->
     <Style Selector="TextBlock.body">
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
     </Style>
 
-    <!-- Caption -->
     <Style Selector="TextBlock.caption">
         <Setter Property="FontSize" Value="11"/>
-        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
     </Style>
 
-    <!-- ============================================ -->
-    <!-- CARD STYLES                                  -->
-    <!-- ============================================ -->
-
-    <!-- Standard Card -->
-    <Style Selector="Border.card">
-        <Setter Property="Background" Value="{StaticResource BackgroundCardBrush}"/>
-        <Setter Property="CornerRadius" Value="10"/>
-        <Setter Property="Padding" Value="18"/>
-        <Setter Property="BoxShadow" Value="0 2 8 0 #11000000"/>
-    </Style>
-
-    <!-- Card with no shadow (for nested content) -->
-    <Style Selector="Border.card-flat">
-        <Setter Property="Background" Value="{StaticResource BackgroundCardBrush}"/>
-        <Setter Property="CornerRadius" Value="10"/>
-        <Setter Property="Padding" Value="16"/>
-    </Style>
-
-    <!-- Stat Card (for KPI boxes) -->
-    <Style Selector="Border.stat-card">
-        <Setter Property="Background" Value="{StaticResource PrimarySurfaceBrush}"/>
-        <Setter Property="CornerRadius" Value="10"/>
-        <Setter Property="Padding" Value="16"/>
-    </Style>
-
-    <!-- ============================================ -->
-    <!-- BUTTON STYLES                               -->
-    <!-- ============================================ -->
-
-    <!-- Primary Button: "COBRAR", "Iniciar Sesión" -->
-    <Style Selector="Button.primary">
-        <Setter Property="Background" Value="{StaticResource PrimaryMediumBrush}"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="FontSize" Value="14"/>
+    <Style Selector="TextBlock.field-label">
+        <Setter Property="FontSize" Value="11"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+    </Style>
+
+    <!-- ============================================ -->
+    <!-- CARDS                                        -->
+    <!-- ============================================ -->
+
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource BackgroundCardBrush}"/>
         <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="16,10"/>
+        <Setter Property="Padding" Value="16"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BoxShadow" Value="0 1 3 0 #0C000000"/>
+    </Style>
+
+    <Style Selector="Border.card-flat">
+        <Setter Property="Background" Value="{DynamicResource BackgroundCardBrush}"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="14"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
+    <Style Selector="Border.stat-card">
+        <Setter Property="Background" Value="{DynamicResource BackgroundCardBrush}"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="16"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
+    <!-- ============================================ -->
+    <!-- BUTTONS                                      -->
+    <!-- ============================================ -->
+
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{DynamicResource PrimaryMediumBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="14,8"/>
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
+        <Setter Property="Background" Value="#1D4ED8"/>
     </Style>
 
-    <!-- Secondary Button: "Buscar", "Refrescar" -->
     <Style Selector="Button.secondary">
-        <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Background" Value="{DynamicResource PrimarySurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="14,8"/>
-        <Setter Property="Cursor" Value="Hand"/>
-    </Style>
-    <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource PrimaryMediumBrush}"/>
-    </Style>
-
-    <!-- "Editar": estado activo (habilitado) con el mismo primario de los demas botones activos.
-         El estado deshabilitado no matchea :not(:disabled) y conserva su apariencia actual. -->
-    <Style Selector="Button.secondary.edit:not(:disabled)">
-        <Setter Property="Background" Value="{StaticResource PrimaryMediumBrush}"/>
-        <Setter Property="Foreground" Value="White"/>
-    </Style>
-    <Style Selector="Button.secondary.edit:not(:disabled):pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
-    </Style>
-
-    <!-- Danger Button: "Eliminar", "Vaciar Carrito" -->
-    <Style Selector="Button.danger">
-        <Setter Property="Background" Value="{StaticResource DangerBrush}"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="FontSize" Value="13"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="14,8"/>
-        <Setter Property="Cursor" Value="Hand"/>
-    </Style>
-    <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="#D32F2F"/>
-    </Style>
-
-    <!-- Success Button: "Agregar al Carrito" -->
-    <Style Selector="Button.success">
-        <Setter Property="Background" Value="{StaticResource SuccessBrush}"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="FontSize" Value="13"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="14,8"/>
-        <Setter Property="Cursor" Value="Hand"/>
-    </Style>
-    <Style Selector="Button.success:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="#388E3C"/>
-    </Style>
-
-    <!-- Ghost Button (transparent) -->
-    <Style Selector="Button.ghost">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-        <Setter Property="FontSize" Value="13"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="Padding" Value="12,8"/>
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
-    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource PrimaryHoverBrush}"/>
+    <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SecondaryHoverBrush}"/>
     </Style>
 
-    <!-- Icon Button (small, square) -->
-    <Style Selector="Button.icon">
-        <Setter Property="Width" Value="28"/>
-        <Setter Property="Height" Value="28"/>
+    <Style Selector="Button.secondary.edit:not(:disabled)">
+        <Setter Property="Background" Value="{DynamicResource PrimaryMediumBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Button.secondary.edit:not(:disabled):pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#1D4ED8"/>
+    </Style>
+
+    <Style Selector="Button.danger">
+        <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#B91C1C"/>
+    </Style>
+
+    <Style Selector="Button.success">
+        <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.success:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#15803D"/>
+    </Style>
+
+    <Style Selector="Button.ghost">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
+    </Style>
+
+    <Style Selector="Button.icon">
+        <Setter Property="Width" Value="26"/>
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -184,85 +178,94 @@
         <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
 
-    <!-- Any disabled button dims so the disabled state is always visible -->
     <Style Selector="Button:disabled">
-        <Setter Property="Opacity" Value="0.55"/>
+        <Setter Property="Opacity" Value="0.5"/>
     </Style>
 
-    <!-- Checkout Button: "COBRAR" (gradiente primario) -->
     <Style Selector="Button.checkout">
-        <Setter Property="Background" Value="{StaticResource CheckoutGradient}"/>
+        <Setter Property="Background" Value="{DynamicResource CheckoutGradient}"/>
         <Setter Property="Foreground" Value="White"/>
-        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontSize" Value="14"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="CornerRadius" Value="10"/>
-        <Setter Property="Padding" Value="16,10"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="14,10"/>
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Button.checkout:pointerover">
-        <Setter Property="Background" Value="{StaticResource CheckoutGradientHover}"/>
+        <Setter Property="Background" Value="{DynamicResource CheckoutGradientHover}"/>
     </Style>
 
-    <!-- Outline Danger Button: "Vaciar Carrito" -->
     <Style Selector="Button.danger-outline">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}"/>
-        <Setter Property="BorderThickness" Value="1.5"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="CornerRadius" Value="10"/>
-        <Setter Property="Padding" Value="14,9"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="12,8"/>
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Button.danger-outline:pointerover">
-        <Setter Property="Background" Value="#FFF1F0"/>
-        <Setter Property="Foreground" Value="#D32F2F"/>
-        <Setter Property="BorderBrush" Value="#D32F2F"/>
+        <Setter Property="Background" Value="{DynamicResource ErrorSoftBrush}"/>
     </Style>
 
     <!-- ============================================ -->
-    <!-- TEXTBOX STYLES                               -->
+    <!-- INPUTS                                       -->
     <!-- ============================================ -->
 
     <Style Selector="TextBox">
-        <Setter Property="Background" Value="{StaticResource BackgroundCardBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderLightBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundCardBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="10,7"/>
         <Setter Property="FontSize" Value="13"/>
+        <Setter Property="MinHeight" Value="32"/>
     </Style>
     <Style Selector="TextBox:focus">
-        <Setter Property="BorderBrush" Value="{StaticResource PrimaryMediumBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryMediumBrush}"/>
     </Style>
     <Style Selector="TextBox:pointerover">
-        <Setter Property="BorderBrush" Value="{StaticResource PrimaryLightBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryLightBrush}"/>
     </Style>
-
-    <!-- ============================================ -->
-    <!-- AUTOCOMPLETEBOX STYLES (busqueda con sugerencias) -->
-    <!-- ============================================ -->
 
     <Style Selector="AutoCompleteBox">
-        <Setter Property="Background" Value="{StaticResource BackgroundCardBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderLightBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundCardBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="10,8"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="FontSize" Value="12"/>
     </Style>
     <Style Selector="AutoCompleteBox:focus">
-        <Setter Property="BorderBrush" Value="{StaticResource PrimaryMediumBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryMediumBrush}"/>
     </Style>
     <Style Selector="AutoCompleteBox:pointerover">
-        <Setter Property="BorderBrush" Value="{StaticResource PrimaryLightBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryLightBrush}"/>
+    </Style>
+
+    <Style Selector="ComboBox">
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="MinHeight" Value="32"/>
+    </Style>
+
+    <Style Selector="DatePicker">
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="6"/>
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+
+    <Style Selector="CheckBox">
+        <Setter Property="FontSize" Value="12"/>
     </Style>
 
     <!-- ============================================ -->
-    <!-- LISTBOX STYLES                              -->
+    <!-- LISTS & SEPARATORS                           -->
     <!-- ============================================ -->
 
     <Style Selector="ListBox">
@@ -271,43 +274,42 @@
     </Style>
 
     <Style Selector="ListBoxItem">
-        <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="Padding" Value="8,6"/>
         <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="Margin" Value="0,2"/>
     </Style>
     <Style Selector="ListBoxItem:pointerover">
-        <Setter Property="Background" Value="{StaticResource PrimaryHoverBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
     </Style>
     <Style Selector="ListBoxItem:selected">
-        <Setter Property="Background" Value="{StaticResource PrimarySurfaceBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
     </Style>
-
-    <!-- ============================================ -->
-    <!-- SEPARATOR                                    -->
-    <!-- ============================================ -->
 
     <Style Selector="Border.separator">
         <Setter Property="Height" Value="1"/>
-        <Setter Property="Background" Value="{StaticResource SeparatorBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SeparatorBrush}"/>
     </Style>
 
-    <!-- ============================================ -->
-    <!-- COMBOBOX                                     -->
-    <!-- ============================================ -->
-
-    <Style Selector="ComboBox">
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="10,8"/>
-        <Setter Property="FontSize" Value="13"/>
+    <Style Selector="Border.badge">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="Background" Value="{DynamicResource PrimarySurfaceBrush}"/>
     </Style>
 
-    <!-- ============================================ -->
-    <!-- DATEPICKER                                   -->
-    <!-- ============================================ -->
+    <Style Selector="Border.error-box">
+        <Setter Property="Background" Value="{DynamicResource ErrorSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="12,8"/>
+    </Style>
 
-    <Style Selector="DatePicker">
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="8"/>
+    <Style Selector="Border.success-box">
+        <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SuccessBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="12,8"/>
     </Style>
 
 </Styles>

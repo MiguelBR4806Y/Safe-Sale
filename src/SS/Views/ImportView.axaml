@@ -1,0 +1,158 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SS.ViewModels"
+             xmlns:md="using:SS.Models"
+             xmlns:svc="using:SS.Services"
+             x:Class="SS.Views.ImportView"
+             x:DataType="vm:ImportViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
+        <!-- Controles -->
+        <Border Grid.Row="0" Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Text="IMPORTAR / RECEPCIÓN" Classes="page-title"/>
+                <TextBlock Text="{Binding ModeDescription}" Classes="caption" TextWrapping="Wrap"/>
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <CheckBox Content="Recepción de proveedor (sube stock, crea compra y gasto)"
+                              IsChecked="{Binding IsReception, Mode=TwoWay}"/>
+                    <CheckBox Content="Permitir categorías nuevas" IsChecked="{Binding AllowNewCategories, Mode=TwoWay}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShowSupplierSelection}">
+                    <TextBlock Text="Proveedor:" Classes="field-label" VerticalAlignment="Center"/>
+                    <ComboBox ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier, Mode=TwoWay}"
+                              PlaceholderText="Sin proveedor" MinWidth="240">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="md:Supplier">
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Abrir archivo CSV" Classes="secondary" Name="OpenFileButton"/>
+                    <Button Content="Verificar" Classes="primary" Command="{Binding VerifyCommand}"/>
+                    <Button Content="Confirmar carga" Classes="success" Command="{Binding ConfirmCommand}"
+                            IsEnabled="{Binding HasValidRows}"/>
+                    <Button Content="Exportar fallidas" Classes="secondary" Command="{Binding ExportFailedCommand}"
+                            IsEnabled="{Binding HasFailedRows}"/>
+                    <Button Content="{Binding TemplateButtonLabel}" Classes="ghost" Command="{Binding TemplateCommand}"/>
+                    <Button Content="Limpiar" Classes="ghost" Command="{Binding ClearCommand}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding CsvPath}" Classes="caption"/>
+            </StackPanel>
+        </Border>
+
+        <!-- CSV -->
+        <Border Grid.Row="1" Classes="card">
+            <StackPanel Spacing="6">
+                <TextBlock Text="Contenido CSV" Classes="field-label"/>
+                <TextBox Text="{Binding CsvText, Mode=TwoWay}" AcceptsReturn="True"
+                         TextWrapping="Wrap" Height="110"
+                         PlaceholderText="Pegue aquí el CSV o use el botón Abrir archivo CSV"/>
+                <TextBlock Classes="caption" TextWrapping="Wrap"
+                           Text="Columnas: nombre;descripcion;categoria;codigo_barras;cantidad;costo;precio;stock_minimo;proveedor. Separador ; o ,."/>
+            </StackPanel>
+        </Border>
+
+        <!-- Resumen -->
+        <Border Grid.Row="2" Classes="card">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="20">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="FILAS VÁLIDAS" Classes="kpi-label"/>
+                        <TextBlock Text="{Binding ValidSummary}" FontSize="13" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="FALLIDAS" Classes="kpi-label"/>
+                        <TextBlock Text="{Binding FailedSummary}" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource DangerBrush}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="2">
+                        <TextBlock Text="TOTAL ESTIMADO" Classes="kpi-label"/>
+                        <TextBlock Text="{Binding EstimatedTotal}" FontSize="15" FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryMediumBrush}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Text="{Binding WarningsText}" Classes="caption"
+                               VerticalAlignment="Center" MaxWidth="320" TextWrapping="Wrap"/>
+                </Grid>
+                <Border Classes="success-box"
+                        IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusColor}"
+                               FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Listas -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Border Grid.Column="0" Classes="card" Padding="10">
+                <Grid RowDefinitions="Auto,Auto,*">
+                    <TextBlock Text="Filas válidas" Classes="section-title" Margin="6,2"/>
+                    <Grid Grid.Row="1" ColumnDefinitions="40,*,Auto,Auto,70,70" Margin="6,8,6,4">
+                        <TextBlock Text="FILA" Classes="kpi-label"/>
+                        <TextBlock Grid.Column="1" Text="PRODUCTO" Classes="kpi-label"/>
+                        <TextBlock Grid.Column="2" Text="CANT." Classes="kpi-label" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Column="3" Text="COSTO" Classes="kpi-label" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Column="4" Text="PRECIO" Classes="kpi-label" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Column="5" Text="ACCIÓN" Classes="kpi-label" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <ListBox Grid.Row="2" ItemsSource="{Binding ValidRows}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="svc:CsvImportRow">
+                                <Grid ColumnDefinitions="40,*,Auto,Auto,70,70" ColumnSpacing="6">
+                                    <TextBlock Text="{Binding Line}" Classes="caption" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Spacing="1">
+                                        <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock FontSize="10" Foreground="{DynamicResource TextMutedBrush}">
+                                            <Run Text="{Binding Category}"/>
+                                            <Run Text=" · "/>
+                                            <Run Text="{Binding Barcode}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding QuantityLabel}" FontSize="11.5"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding CostLabel}" FontSize="11.5"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding PriceLabel}" FontSize="11.5"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="5" Text="{Binding StatusLabel}" FontSize="10.5"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource PrimaryMediumBrush}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Classes="card" Padding="10">
+                <Grid RowDefinitions="Auto,Auto,*">
+                    <TextBlock Text="Filas fallidas" Classes="section-title" Margin="6,2"/>
+                    <Grid Grid.Row="1" ColumnDefinitions="40,90,*,140" Margin="6,8,6,4">
+                        <TextBlock Text="FILA" Classes="kpi-label"/>
+                        <TextBlock Grid.Column="1" Text="CAMPO" Classes="kpi-label"/>
+                        <TextBlock Grid.Column="2" Text="MOTIVO" Classes="kpi-label"/>
+                        <TextBlock Grid.Column="3" Text="SUGERENCIA" Classes="kpi-label"/>
+                    </Grid>
+                    <ListBox Grid.Row="2" ItemsSource="{Binding FailedRows}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="svc:CsvImportRow">
+                                <Grid ColumnDefinitions="40,90,*,140" ColumnSpacing="6">
+                                    <TextBlock Text="{Binding Line}" Classes="caption" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Field}" FontSize="11"
+                                               Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Error}" FontSize="11.5"
+                                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Suggestion}" FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

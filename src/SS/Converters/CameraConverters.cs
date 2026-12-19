@@ -25,8 +25,8 @@ public class BoolToStringConverter : IValueConverter
 
 public class BoolToColorConverter : IValueConverter
 {
-    public string TrueColor { get; set; } = "#4CAF50";
-    public string FalseColor { get; set; } = "#4CAF50";
+    public string TrueColor { get; set; } = "#16A34A";
+    public string FalseColor { get; set; } = "#16A34A";
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

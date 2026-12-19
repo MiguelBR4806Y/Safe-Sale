@@ -12,6 +12,7 @@ namespace SS.ViewModels;
 public partial class CashSessionViewModel : ViewModelBase
 {
     private readonly CashSessionRepository _repo;
+    private readonly SaleRepository _saleRepo;
     private readonly int _userId;
     private readonly bool _isAdmin;
 
@@ -20,6 +21,12 @@ public partial class CashSessionViewModel : ViewModelBase
 
     [ObservableProperty]
     private ObservableCollection<CashSession> _history = new();
+
+    [ObservableProperty]
+    private ObservableCollection<SaleRepository.PaymentMethodSummary> _paymentBreakdown = new();
+
+    [ObservableProperty]
+    private string _annulledLabel = "Anuladas: 0 ($0.00)";
 
     [ObservableProperty]
     private string _openingAmountText = "";
@@ -31,7 +38,7 @@ public partial class CashSessionViewModel : ViewModelBase
     private string _statusMessage = "";
 
     [ObservableProperty]
-    private string _statusColor = "#4CAF50";
+    private string _statusColor = "#16A34A";
 
     [ObservableProperty]
     private string _errorMessage = "";
@@ -42,6 +49,7 @@ public partial class CashSessionViewModel : ViewModelBase
     public bool HasOpenSession => CurrentSession != null;
     public bool IsClosed => CurrentSession == null;
     public bool IsAdmin => _isAdmin;
+    public bool HasBreakdown => PaymentBreakdown.Count > 0;
 
     public string SessionStateLabel => CurrentSession == null
         ? "Sin caja abierta"
@@ -59,6 +67,7 @@ public partial class CashSessionViewModel : ViewModelBase
     public CashSessionViewModel(string connectionString, User user)
     {
         _repo = new CashSessionRepository(connectionString);
+        _saleRepo = new SaleRepository(connectionString);
         _userId = user.Id;
         _isAdmin = user.Role == "admin";
 
@@ -73,6 +82,18 @@ public partial class CashSessionViewModel : ViewModelBase
     {
         CurrentSession = _repo.GetOpenSession(_userId);
         History = _repo.GetHistory(_userId, _isAdmin);
+
+        if (CurrentSession != null)
+        {
+            PaymentBreakdown = _saleRepo.GetSessionPaymentBreakdown(CurrentSession.Id);
+            var annulled = _saleRepo.GetSessionAnnuledSummary(CurrentSession.Id);
+            AnnulledLabel = $"Anuladas: {annulled.Count} (${annulled.Total:F2})";
+        }
+        else
+        {
+            PaymentBreakdown = new ObservableCollection<SaleRepository.PaymentMethodSummary>();
+            AnnulledLabel = "Anuladas: 0 ($0.00)";
+        }
 
         IsError = false;
         ErrorMessage = "";
@@ -90,6 +111,7 @@ public partial class CashSessionViewModel : ViewModelBase
         OnPropertyChanged(nameof(CashSalesLabel));
         OnPropertyChanged(nameof(TotalSalesLabel));
         OnPropertyChanged(nameof(ExpectedCashLabel));
+        OnPropertyChanged(nameof(HasBreakdown));
     }
 
     private void OnOpen()
@@ -107,7 +129,7 @@ public partial class CashSessionViewModel : ViewModelBase
             _repo.OpenSession(_userId, amount);
             OpeningAmountText = "";
             LoadData();
-            ShowStatus("Caja abierta correctamente.", "#4CAF50");
+            ShowStatus("Caja abierta correctamente.", "#16A34A");
         }
         catch (Exception ex)
         {
@@ -131,7 +153,7 @@ public partial class CashSessionViewModel : ViewModelBase
             ClosingAmountText = "";
             LoadData();
 
-            var color = closed.Difference.HasValue && closed.Difference.Value < 0 ? "#EF5350" : "#4CAF50";
+            var color = closed.Difference.HasValue && closed.Difference.Value < 0 ? "#DC2626" : "#16A34A";
             ShowStatus($"Caja cerrada. Diferencia: {closed.DifferenceLabel}", color);
         }
         catch (Exception ex)

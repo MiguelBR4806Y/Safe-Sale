@@ -67,10 +67,19 @@ public partial class SalesView : UserControl
             var window = GetParentWindow();
             if (window == null || _viewModel == null) return;
 
-            var message = $"¿Confirmar cobro de ${_viewModel.CartTotal:F2}?\n" +
-                          $"Subtotal: ${_viewModel.CartSubtotal:F2} · {_viewModel.IvaRateLabel}: ${_viewModel.IvaAmount:F2}\n" +
-                          $"{_viewModel.CartCount} items · {_viewModel.SelectedPaymentMethod}";
-            var confirmDialog = new ConfirmDialog(message);
+            var lines = new System.Collections.Generic.List<string>
+            {
+                $"¿Confirmar cobro de ${_viewModel.CartTotal:F2}?",
+                $"Subtotal: ${_viewModel.CartGrossSubtotal:F2}" +
+                (_viewModel.HasDiscount ? $" · Descuento: -${_viewModel.CartDiscount:F2}" : "") +
+                $" · {_viewModel.IvaRateLabel}: ${_viewModel.IvaAmount:F2}",
+                $"{_viewModel.CartCount} items · {_viewModel.SelectedPaymentMethod}" +
+                (_viewModel.SelectedClient != null ? $" · {_viewModel.SelectedClient.Name}" : "")
+            };
+            if (_viewModel.HasChange)
+                lines.Add($"Vuelto: ${_viewModel.ChangeAmount:F2}");
+
+            var confirmDialog = new ConfirmDialog(string.Join("\n", lines));
             var confirmed = await confirmDialog.ShowDialog<bool?>(window);
 
             if (confirmed == true)

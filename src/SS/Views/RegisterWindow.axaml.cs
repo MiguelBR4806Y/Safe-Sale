@@ -83,7 +83,7 @@ public partial class RegisterWindow : Window
         HideErrors();
         errorBlock.Text = message;
         errorBlock.IsVisible = true;
-        box.BorderBrush = new SolidColorBrush(Color.Parse("#EF5350"));
+        box.BorderBrush = new SolidColorBrush(Color.Parse("#DC2626"));
     }
 
     private void ShowGlobalError(string message)
@@ -100,7 +100,7 @@ public partial class RegisterWindow : Window
         ConfirmError.IsVisible = false;
         ErrorBorder.IsVisible = false;
 
-        var normal = new SolidColorBrush(Color.Parse("#E8DAEF"));
+        var normal = new SolidColorBrush(Color.Parse("#E2E8F0"));
         UsernameBox.BorderBrush = normal;
         PasswordBox.BorderBrush = normal;
         ConfirmBox.BorderBrush = normal;
