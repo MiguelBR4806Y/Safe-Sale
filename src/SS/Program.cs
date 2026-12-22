@@ -10,6 +10,7 @@ sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        DotEnv.Load();
         VelopackApp.Build().Run();
 
         AppDomain.CurrentDomain.ProcessExit += (_, _) => MySqlServerManager.Instance.Stop();

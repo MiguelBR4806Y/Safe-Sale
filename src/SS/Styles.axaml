@@ -5,6 +5,10 @@
     <!-- TYPOGRAPHY                                   -->
     <!-- ============================================ -->
 
+    <Style Selector="Window">
+        <Setter Property="FontFamily" Value="avares://Avalonia.Fonts.Inter/Assets#Inter"/>
+    </Style>
+
     <Style Selector="TextBlock.page-title">
         <Setter Property="FontSize" Value="22"/>
         <Setter Property="FontWeight" Value="Bold"/>

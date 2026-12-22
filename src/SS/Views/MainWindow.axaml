@@ -117,7 +117,7 @@
                             <Button Classes="nav" Command="{Binding NavigateExpensesCommand}" Content="Gastos"/>
                             <Button Classes="nav" Command="{Binding NavigateImportCommand}" Content="Importar / Recepción"/>
                             <Button Classes="nav" Command="{Binding NavigateAccountingCommand}" Content="Contabilidad"/>
-                            <Button Classes="nav" Command="{Binding NavigateAiCommand}" Content="Asistente IA"/>
+                            <Button Classes="nav" Command="{Binding NavigateAiCommand}" Content="Savia"/>
                         </StackPanel>
 
                         <StackPanel IsVisible="{Binding ShowHrModule}">

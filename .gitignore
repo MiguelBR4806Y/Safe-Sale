@@ -39,6 +39,7 @@ _suite
 # API Key Files
 *.pem
 *.key
+.env
 
 # Build artifacts
 Releases/

@@ -1,41 +1,224 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SS.ViewModels"
+             xmlns:md="using:SS.Models"
              x:Class="SS.Views.AiView"
              x:DataType="vm:AiViewModel">
 
+    <UserControl.Styles>
+        <Style Selector="Border.bubble">
+            <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="MaxWidth" Value="560"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style Selector="Border.bubble.user">
+            <Setter Property="Background" Value="{DynamicResource PrimaryMediumBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryMediumBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+        <Style Selector="TextBlock.bubble-sender">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+        </Style>
+        <Style Selector="Border.bubble.user TextBlock.bubble-sender">
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+        </Style>
+        <Style Selector="SelectableTextBlock.bubble-text">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="Border.bubble.user SelectableTextBlock.bubble-text">
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.suggestion">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.suggestion:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
+        </Style>
+        <Style Selector="Border.badge.danger">
+            <Setter Property="Background" Value="{DynamicResource ErrorSoftBrush}"/>
+        </Style>
+        <Style Selector="Border.badge.danger TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
     <Grid RowDefinitions="Auto,*" RowSpacing="12">
         <Border Grid.Row="0" Classes="card">
-            <StackPanel Spacing="8">
-                <TextBlock Text="ASISTENTE IA" Classes="page-title"/>
-                <TextBlock Text="{Binding ConfigurationHint}" Classes="caption" TextWrapping="Wrap"/>
-                <TextBlock Text="Contexto actual del negocio" Classes="field-label"/>
-                <Border Background="{DynamicResource PrimaryHoverBrush}" CornerRadius="6" Padding="12,10">
-                    <TextBlock Text="{Binding ContextSummary}" FontSize="11.5"
-                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border Width="40" Height="40" CornerRadius="10"
+                        Background="{DynamicResource PrimarySurfaceBrush}">
+                    <TextBlock Text="S" FontSize="18" FontWeight="Bold"
+                               Foreground="{DynamicResource PrimaryMediumBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <TextBlock Text="Pregunta" Classes="field-label"/>
-                <TextBox Text="{Binding QuestionInput, Mode=TwoWay}" Height="76" AcceptsReturn="True"
-                         TextWrapping="Wrap" PlaceholderText="Ej: ¿Qué productos conviene reponer esta semana?"/>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Consultar" Classes="primary" Command="{Binding AskCommand}"/>
-                    <Button Content="Actualizar contexto" Classes="secondary" Command="{Binding RefreshContextCommand}"/>
-                    <Button Content="Limpiar" Classes="ghost" Command="{Binding ClearCommand}"/>
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="Savia" Classes="page-title"/>
+                    <TextBlock Text="Tu asistente: preguntas, predicciones y análisis de tu negocio" Classes="page-subtitle"/>
                 </StackPanel>
-                <Border Classes="success-box"
-                        IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                    <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusColor}"
-                               FontSize="11.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                </Border>
-            </StackPanel>
+                <Button Grid.Column="2" Content="Actualizar" Classes="secondary"
+                        Command="{Binding RefreshContextCommand}" VerticalAlignment="Center"/>
+            </Grid>
         </Border>
 
-        <Border Grid.Row="1" Classes="card">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <TextBlock Text="{Binding ResponseText}" FontSize="12.5" TextWrapping="Wrap"
-                           Foreground="{DynamicResource TextPrimaryBrush}"
-                           IsVisible="{Binding ResponseText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        <Grid Grid.Row="1" ColumnDefinitions="*,320" ColumnSpacing="12">
+            <Border Grid.Column="0" Classes="card" Padding="0">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,12,16,10">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Pregúntale a Savia" Classes="section-title"/>
+                            <TextBlock Text="Conoce tu inventario, ventas y contabilidad" Classes="caption"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Limpiar" Classes="ghost"
+                                Command="{Binding ClearCommand}"
+                                IsVisible="{Binding HasMessages}" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Border Grid.Row="1" BorderBrush="{DynamicResource SeparatorBrush}"
+                            BorderThickness="0,1,0,1">
+                        <Grid>
+                            <ScrollViewer x:Name="ChatScroll" Padding="16,12"
+                                          VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Messages}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="md:ChatMessage">
+                                            <Border Classes="bubble" Classes.user="{Binding IsUser}">
+                                                <StackPanel Spacing="3" MaxWidth="520">
+                                                    <TextBlock Text="{Binding SenderLabel}" Classes="bubble-sender"/>
+                                                    <SelectableTextBlock Text="{Binding Text}" Classes="bubble-text"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <StackPanel IsVisible="{Binding ShowEmptyState}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Spacing="6" Margin="24">
+                                <TextBlock Text="Empieza la conversación" Classes="section-title"
+                                           HorizontalAlignment="Center"/>
+                                <TextBlock Text="Pregúntale a Savia lo que quieras sobre tus ventas, tu inventario o tu contabilidad."
+                                           Classes="caption" TextAlignment="Center" TextWrapping="Wrap"
+                                           MaxWidth="360"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Row="2" Margin="16,10,16,14" Spacing="8">
+                        <Border Classes="bubble" Margin="0" IsVisible="{Binding IsSending}">
+                            <TextBlock Text="Savia está escribiendo…" Classes="bubble-text"
+                                       Foreground="{DynamicResource TextMutedBrush}"/>
+                        </Border>
+                        <Border Classes="error-box"
+                                IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusColor}"
+                                       FontSize="11.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        </Border>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBox x:Name="QuestionBox"
+                                     Text="{Binding QuestionInput, Mode=TwoWay}"
+                                     PlaceholderText="Escribe tu pregunta…"
+                                     IsEnabled="{Binding !IsSending}"/>
+                            <Button Grid.Column="1" Content="Enviar" Classes="primary"
+                                    Command="{Binding AskCommand}"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12">
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Predicciones" Classes="section-title"/>
+                            <TextBlock Text="Necesitás registrar ventas para ver predicciones."
+                                       Classes="caption" TextWrapping="Wrap"
+                                       IsVisible="{Binding !HasPredictionData}"/>
+                            <StackPanel Spacing="12" IsVisible="{Binding HasPredictionData}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="PROYECCIÓN 7 DÍAS" Classes="kpi-label"/>
+                                    <TextBlock Text="{Binding ProjectionLabel}" Classes="kpi-value"/>
+                                    <TextBlock Text="{Binding DailyAverageLabel}" Classes="caption"
+                                               IsVisible="{Binding HasDailyAverage}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="REABASTECER PRONTO" Classes="kpi-label"/>
+                                    <ItemsControl ItemsSource="{Binding ReplenishItems}"
+                                                  IsVisible="{Binding HasReplenish}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="md:ReplenishItem">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,3">
+                                                    <TextBlock Text="{Binding Name}" FontSize="12"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center"/>
+                                                    <Border Grid.Column="1" Classes="badge"
+                                                            Classes.danger="{Binding IsDanger}">
+                                                        <TextBlock Text="{Binding Badge}" FontSize="10.5"
+                                                                   FontWeight="SemiBold"/>
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="Sin alertas por ahora." Classes="caption"
+                                               IsVisible="{Binding !HasReplenish}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="MEJORES DÍAS" Classes="kpi-label"/>
+                                    <ItemsControl ItemsSource="{Binding BestDays}"
+                                                  IsVisible="{Binding HasBestDays}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="md:BestDayItem">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,3">
+                                                    <TextBlock Text="{Binding Day}" FontSize="12"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding TotalLabel}"
+                                                               FontSize="12" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource PrimaryMediumBrush}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="Sin datos suficientes." Classes="caption"
+                                               IsVisible="{Binding !HasBestDays}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Preguntas sugeridas" Classes="section-title"
+                                       Margin="0,0,0,4"/>
+                            <ItemsControl ItemsSource="{Binding Suggestions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="md:SuggestionItem">
+                                        <Button Classes="suggestion" Content="{Binding Text}"
+                                                Command="{Binding Command}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </ScrollViewer>
-        </Border>
+        </Grid>
     </Grid>
 </UserControl>

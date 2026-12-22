@@ -239,7 +239,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         {
             CurrentViewModel = _aiViewModel;
             _aiViewModel.LoadData();
-            CurrentViewTitle = "Asistente IA";
+            CurrentViewTitle = "Savia";
         });
 
         NavigateAboutCommand = new RelayCommand(() =>

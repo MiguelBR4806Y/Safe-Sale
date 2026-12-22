@@ -48,6 +48,7 @@ public static class AppPaths
     public static string LockFile => Path.Combine(MySqlDirectory, "instance.lock");
     public static string MysqlLogFile => Path.Combine(LogDirectory, "mysql.log");
     public static string StartupLogFile => Path.Combine(LogDirectory, "startup.log");
+    public static string AiLogFile => Path.Combine(LogDirectory, "ai.log");
     public static string InvoicesDirectory => Path.Combine(AppDataDirectory, "facturas");
     public static string LabelsDirectory => Path.Combine(AppDataDirectory, "etiquetas");
     public static string ExportsDirectory => Path.Combine(AppDataDirectory, "exportaciones");
