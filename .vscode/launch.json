@@ -5,7 +5,7 @@
             "name": "Safe-Sale",
             "type": "coreclr",
             "request": "launch",
-            "program": "${workspaceFolder}/src/SS/bin/Debug/net10.0/SafeSale.dll",
+            "program": "${workspaceFolder}/src/SS/bin/Debug/net8.0/SafeSale.dll",
             "args": [],
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "build",

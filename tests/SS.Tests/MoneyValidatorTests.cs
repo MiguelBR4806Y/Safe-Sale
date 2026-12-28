@@ -1,3 +1,4 @@
+using System.Globalization;
 using SS.Services;
 
 namespace SS.Tests;
@@ -5,16 +6,16 @@ namespace SS.Tests;
 public class MoneyValidatorTests
 {
     [Theory]
-    [InlineData("0", 0)]
-    [InlineData("100", 100)]
-    [InlineData("100.50", 100.50)]
-    [InlineData("0.01", 0.01)]
-    public void TryParseMoney_AcceptsValid(string input, double expected)
+    [InlineData("0")]
+    [InlineData("100")]
+    [InlineData("100.50")]
+    [InlineData("0.01")]
+    public void TryParseMoney_AcceptsValid(string input)
     {
         var ok = InputValidator.TryParseMoney(input, out var amount, out var error);
 
         Assert.True(ok, error);
-        Assert.Equal((decimal)expected, amount);
+        Assert.Equal(decimal.Parse(input, CultureInfo.InvariantCulture), amount);
     }
 
     [Theory]

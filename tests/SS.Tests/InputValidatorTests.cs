@@ -1,3 +1,4 @@
+using System.Globalization;
 using SS.Services;
 
 namespace SS.Tests;
@@ -5,17 +6,17 @@ namespace SS.Tests;
 public class InputValidatorTests
 {
     [Theory]
-    [InlineData("10.98", 10.98)]
-    [InlineData("10", 10)]
-    [InlineData("1098", 1098)]
-    [InlineData(" 12.5 ", 12.5)]
-    [InlineData("0.01", 0.01)]
-    public void TryParsePrice_AcceptsDotDecimals(string input, double expected)
+    [InlineData("10.98")]
+    [InlineData("10")]
+    [InlineData("1098")]
+    [InlineData(" 12.5 ")]
+    [InlineData("0.01")]
+    public void TryParsePrice_AcceptsDotDecimals(string input)
     {
         var ok = InputValidator.TryParsePrice(input, out var price, out var error);
 
         Assert.True(ok, error);
-        Assert.Equal((decimal)expected, price);
+        Assert.Equal(decimal.Parse(input.Trim(), CultureInfo.InvariantCulture), price);
     }
 
     [Theory]
